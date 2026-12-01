@@ -2,7 +2,7 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 
 export default function MonthlyChart({ data }) {
   return (
-    <div className="h-[240px] w-full">
+    <div className="h-[210px] w-full sm:h-[240px]">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={data} margin={{ top: 8, right: 6, left: -22, bottom: 0 }}>
           <defs>

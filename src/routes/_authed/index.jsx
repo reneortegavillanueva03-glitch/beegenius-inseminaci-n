@@ -126,15 +126,15 @@ function DashboardPage() {
       />
 
       {isLoading ? (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {[0, 1, 2].map((item) => (
             <div key={item} className="h-40 animate-pulse rounded-2xl bg-secondary/60" />
           ))}
         </div>
       ) : isNew ? (
         <div className="panel overflow-hidden">
-          <div className="border-b bg-secondary/40 px-6 py-8 sm:px-8">
-            <h2 className="font-heading text-[20px] font-extrabold tracking-tight">Empieza tu programa de cría</h2>
+          <div className="border-b bg-secondary/40 px-5 py-6 sm:px-8 sm:py-8">
+            <h2 className="font-heading text-[18px] font-extrabold tracking-tight sm:text-[20px]">Empieza tu programa de cría</h2>
             <p className="mt-1.5 max-w-xl text-[13px] leading-relaxed text-muted-foreground">
               Tres pasos para dejar listo el sistema: define las líneas, registra tus reinas y documenta la primera
               inseminación instrumental.
@@ -144,7 +144,7 @@ function DashboardPage() {
             {STEPS.map((step, index) => {
               const Icon = step.icon;
               return (
-                <div key={step.title} className="bg-card p-6">
+                <div key={step.title} className="bg-card p-5 sm:p-6">
                   <div className="flex items-center gap-2">
                     <span className="grid h-8 w-8 place-items-center rounded-lg bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]">
                       <Icon className="h-4 w-4" />
@@ -167,7 +167,7 @@ function DashboardPage() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             <StatCard
               label="Reinas registradas"
               value={data.queensTotal}
@@ -198,8 +198,8 @@ function DashboardPage() {
             />
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
-            <div className="panel p-5 lg:col-span-2">
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
+            <div className="panel p-4 sm:p-5 md:col-span-2">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-heading text-[15px] font-bold tracking-tight">Inseminaciones por mes</h2>
@@ -226,9 +226,9 @@ function DashboardPage() {
             />
           </div>
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-3">
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
             <UpcomingList tasks={data.tasks} />
-            <div className="lg:col-span-2">
+            <div className="md:col-span-2">
               <RecentTable inseminations={data.recent} />
             </div>
           </div>
