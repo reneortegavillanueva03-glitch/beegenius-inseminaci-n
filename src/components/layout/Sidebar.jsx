@@ -1,6 +1,8 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
+import { useAppSettings } from "@/lib/appSettings";
+import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -29,13 +31,19 @@ const SECTIONS = [
   },
   {
     title: "Administración",
-    items: [{ href: "/usuarios", label: "Usuarios", icon: Users }],
+    items: [
+      { href: "/usuarios", label: "Usuarios", icon: Users },
+      { href: "/ajustes", label: "Ajustes", icon: SettingsIcon },
+    ],
   },
 ];
 
 export default function Sidebar({ open, onClose }) {
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
+  const { data: settings } = useAppSettings();
+  const appName = settings?.appName || "Apiario";
+  const tagline = settings?.tagline || "Inseminación instrumental";
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
@@ -50,12 +58,21 @@ export default function Sidebar({ open, onClose }) {
       >
         <div className="flex items-center justify-between px-5 py-5">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-[hsl(var(--honey))] text-[#2b2113]">
-              <Hexagon className="h-5 w-5" strokeWidth={2.6} />
-            </div>
-            <div>
-              <p className="font-heading text-[15px] font-extrabold tracking-tight text-white">Apiario</p>
-              <p className="text-[11px] text-sidebar-foreground/70">Inseminación instrumental</p>
+            {settings?.logoUrl ? (
+              <Image
+                src={settings.logoUrl}
+                alt={appName}
+                className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                fittingType="fill"
+              />
+            ) : (
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--honey))] text-[#2b2113]">
+                <Hexagon className="h-5 w-5" strokeWidth={2.6} />
+              </div>
+            )}
+            <div className="min-w-0">
+              <p className="truncate font-heading text-[15px] font-extrabold tracking-tight text-white">{appName}</p>
+              <p className="truncate text-[11px] text-sidebar-foreground/70">{tagline}</p>
             </div>
           </div>
           <button onClick={onClose} className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 lg:hidden">

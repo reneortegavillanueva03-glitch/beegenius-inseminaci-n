@@ -1,0 +1,61 @@
+{
+  "type": "object",
+  "name": "AppSettings",
+  "properties": {
+    "appName": {
+      "type": "string",
+      "description": "Nombre del sistema"
+    },
+    "tagline": {
+      "type": "string",
+      "description": "Texto que acompa\u00f1a al nombre en el men\u00fa"
+    },
+    "logoUrl": {
+      "type": "string",
+      "description": "URL del logo del sistema"
+    },
+    "primaryColor": {
+      "type": "string",
+      "description": "Color principal en formato hex"
+    },
+    "sidebarColor": {
+      "type": "string",
+      "description": "Color del men\u00fa lateral en formato hex"
+    },
+    "backgroundColor": {
+      "type": "string",
+      "description": "Color de fondo de las p\u00e1ginas en formato hex"
+    }
+  },
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

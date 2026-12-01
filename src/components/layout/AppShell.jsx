@@ -1,9 +1,11 @@
 import { useState } from "react";
 import Sidebar from "@/components/layout/Sidebar";
 import Topbar from "@/components/layout/Topbar";
+import { useBranding } from "@/lib/appSettings";
 
 export default function AppShell({ children }) {
   const [open, setOpen] = useState(false);
+  useBranding();
 
   return (
     <div className="min-h-screen bg-background">
