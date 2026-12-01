@@ -91,6 +91,14 @@ export default {
   					height: '0'
   				}
   			},
+  			'bee-flutter': {
+  				'0%, 100%': {
+  					transform: 'translateY(-1px) rotate(-5deg)'
+  				},
+  				'50%': {
+  					transform: 'translateY(2px) rotate(5deg)'
+  				}
+  			},
   			'bee-in': {
   				'0%': {
   					opacity: '0',
@@ -109,7 +117,8 @@ export default {
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
   			'accordion-up': 'accordion-up 0.2s ease-out',
-  			'bee-in': 'bee-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards'
+  			'bee-in': 'bee-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+  			'bee-flutter': 'bee-flutter 1.4s ease-in-out 0.55s infinite'
   		}
   	}
   },
