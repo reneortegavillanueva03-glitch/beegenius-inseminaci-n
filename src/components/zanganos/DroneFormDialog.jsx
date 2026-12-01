@@ -18,25 +18,47 @@ const EMPTY = {
   notes: "",
 };
 
+// Código sugerido e independiente de la colmena: APN-Z001, APN-Z002, ...
+const nextDroneCode = (codes) => {
+  const numbers = codes
+    .map((code) => String(code ?? "").match(/(\d+)\s*$/)?.[1])
+    .filter(Boolean)
+    .map(Number);
+  const next = (numbers.length ? Math.max(...numbers) : 0) + 1;
+  return `APN-Z${String(next).padStart(3, "0")}`;
+};
+
 export default function DroneFormDialog({ open, onOpenChange, drone, lines = [], hives = [] }) {
   const [form, setForm] = useState(EMPTY);
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    if (open) {
-      setForm(
-        drone
-          ? {
-              code: drone.code ?? "",
-              line: drone.line ?? "",
-              colony: drone.colony ?? "",
-              emergenceDate: drone.emergenceDate ?? "",
-              status: drone.status ?? "disponible",
-              notes: drone.notes ?? "",
-            }
-          : EMPTY
-      );
+    if (!open) return;
+    if (drone) {
+      setForm({
+        code: drone.code ?? "",
+        line: drone.line ?? "",
+        colony: drone.colony ?? "",
+        emergenceDate: drone.emergenceDate ?? "",
+        status: drone.status ?? "disponible",
+        notes: drone.notes ?? "",
+      });
+      return;
     }
+
+    setForm(EMPTY);
+    let cancelled = false;
+    (async () => {
+      const page = await base44.entities.Drone.list({ sort: "-created_date", limit: 300 });
+      const codes = (page.items ?? page).map((item) => item.code);
+      if (!cancelled) {
+        setForm((prev) => (prev.code ? prev : { ...prev, code: nextDroneCode(codes) }));
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [open, drone]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
@@ -72,7 +94,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Código *">
-          <Input value={form.code} onChange={(e) => set("code", e.target.value)} placeholder="APN-Z-26-014" />
+          <Input value={form.code} onChange={(e) => set("code", e.target.value)} placeholder="APN-Z001" />
         </Field>
         <Field label="Línea">
           <Select value={form.line || "none"} onValueChange={(v) => set("line", v === "none" ? "" : v)}>
