@@ -3,6 +3,7 @@ import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award,
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
+import BeeMark from "@/components/layout/BeeMark";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -119,6 +120,9 @@ export default function Sidebar({ open, onClose }) {
                         )}
                       />
                       {item.label}
+                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 opacity-0 group-hover:animate-bee-in">
+                        <BeeMark className="h-[18px] w-[18px]" />
+                      </span>
                     </Link>
                   );
                 })}
