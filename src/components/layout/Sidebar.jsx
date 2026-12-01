@@ -3,7 +3,6 @@ import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award,
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
-import BeeMark from "@/components/layout/BeeMark";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -97,7 +96,7 @@ export default function Sidebar({ open, onClose }) {
                       to={item.href}
                       onClick={onClose}
                       className={cn(
-                        "bee-cursor group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-200 ease-out",
+                        "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-200 ease-out",
                         active
                           ? "bg-white/10 text-white"
                           : "text-sidebar-foreground/85 hover:translate-x-1 hover:bg-white/10 hover:text-white"
@@ -120,13 +119,6 @@ export default function Sidebar({ open, onClose }) {
                         )}
                       />
                       {item.label}
-                      <span className="pointer-events-none absolute right-2.5 top-1/2 h-[22px] -translate-y-1/2">
-                        <span className="block opacity-0 group-hover:animate-bee-in">
-                          <span className="block group-hover:animate-bee-flutter">
-                            <BeeMark className="h-[22px] w-[22px] drop-shadow-[0_2px_6px_rgba(217,154,22,0.45)]" />
-                          </span>
-                        </span>
-                      </span>
                     </Link>
                   );
                 })}

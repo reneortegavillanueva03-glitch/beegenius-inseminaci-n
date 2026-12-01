@@ -116,11 +116,6 @@
     @apply rounded-2xl border bg-card shadow-[0_1px_2px_rgba(20,32,40,0.04)];
   }
 
-  /* Cursor de abeja sobre las opciones del menú lateral */
-  .bee-cursor {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cellipse cx='10' cy='7' rx='5' ry='3.2' transform='rotate(-28 10 7)' fill='%23ffffff' stroke='%23263238' stroke-width='1'/%3E%3Cellipse cx='18' cy='7.5' rx='4.6' ry='2.8' transform='rotate(25 18 7.5)' fill='%23ffffff' stroke='%23263238' stroke-width='1'/%3E%3Cellipse cx='14' cy='16' rx='7' ry='5.2' transform='rotate(-18 14 16)' fill='%23D99A16' stroke='%23263238' stroke-width='1.2'/%3E%3Cpath d='M9 13.2l10 3.4' stroke='%23263238' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M11.4 19l9.4-3.3' stroke='%23263238' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='7.6' cy='12' r='2.6' fill='%23263238'/%3E%3Cpath d='M6 10.2L4 8M8.4 9.6l.3-2.8' stroke='%23263238' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E") 6 6, pointer;
-  }
-
   /* Barra de desplazamiento del menú lateral, con bordes redondeados */
   .sidebar-scroll {
     scrollbar-width: thin;

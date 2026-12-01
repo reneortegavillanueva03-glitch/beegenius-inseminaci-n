@@ -90,35 +90,11 @@ export default {
   				to: {
   					height: '0'
   				}
-  			},
-  			'bee-flutter': {
-  				'0%, 100%': {
-  					transform: 'translateY(-1px) rotate(-5deg)'
-  				},
-  				'50%': {
-  					transform: 'translateY(2px) rotate(5deg)'
-  				}
-  			},
-  			'bee-in': {
-  				'0%': {
-  					opacity: '0',
-  					transform: 'translate(-16px, 8px) rotate(-22deg) scale(0.6)'
-  				},
-  				'65%': {
-  					opacity: '1',
-  					transform: 'translate(2px, -2px) rotate(8deg) scale(1.08)'
-  				},
-  				'100%': {
-  					opacity: '1',
-  					transform: 'translate(0, 0) rotate(0deg) scale(1)'
-  				}
   			}
   		},
   		animation: {
   			'accordion-down': 'accordion-down 0.2s ease-out',
-  			'accordion-up': 'accordion-up 0.2s ease-out',
-  			'bee-in': 'bee-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards',
-  			'bee-flutter': 'bee-flutter 1.4s ease-in-out 0.55s infinite'
+  			'accordion-up': 'accordion-up 0.2s ease-out'
   		}
   	}
   },
