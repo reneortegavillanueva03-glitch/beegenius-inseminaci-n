@@ -80,7 +80,7 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 pb-4">
+        <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-4">
           {SECTIONS.map((section) => (
             <div key={section.title} className="mb-6">
               <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50">
