@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
+import { findConsanguinity } from "@/lib/consanguinity";
 import { RESULT_OPTIONS } from "@/lib/labels";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
 
@@ -91,6 +92,14 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     technicianOptions.unshift({ value: form.technician, label: form.technician });
   }
 
+  const selectedQueen = queens.find((item) => item.id === form.queenId);
+  const consanguinity = findConsanguinity({
+    queen: selectedQueen,
+    mothers,
+    droneLine: form.droneLine,
+    droneOrigin: form.droneOrigin,
+  });
+
   const mutation = useMutation({
     mutationFn: async (payload) => {
       if (insemination) {
@@ -119,6 +128,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     const queen = queens.find((item) => item.id === form.queenId);
     if (!queen) {
       toast.error("Selecciona la reina inseminada");
+      return;
+    }
+    if (consanguinity) {
+      toast.error(`No se puede inseminar por consanguinidad: ${consanguinity}`);
       return;
     }
     mutation.mutate({
@@ -255,6 +268,11 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
           </Select>
         </Field>
       </div>
+      {consanguinity && (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
+          No se puede inseminar por consanguinidad: {consanguinity}. Cambia la línea de zánganos o su origen.
+        </p>
+      )}
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} />
       </Field>
