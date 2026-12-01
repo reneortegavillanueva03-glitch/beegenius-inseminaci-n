@@ -192,7 +192,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Fecha">
+        <Field label="Fecha de inseminación">
           <Input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
         </Field>
         <Field label="Línea de zánganos">
