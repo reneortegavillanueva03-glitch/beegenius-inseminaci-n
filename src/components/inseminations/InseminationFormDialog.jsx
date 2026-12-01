@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
@@ -7,7 +8,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
+import { Button } from "@/components/ui/button";
 import { findConsanguinity } from "@/lib/consanguinity";
+import { exportInseminationPdf } from "@/lib/inseminationPdf";
 import { RESULT_OPTIONS } from "@/lib/labels";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
 
@@ -99,6 +102,19 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     droneLine: form.droneLine,
     droneOrigin: form.droneOrigin,
   });
+
+  const exportPdf = async () => {
+    if (!selectedQueen) {
+      toast.error("Selecciona la reina para exportar la ficha");
+      return;
+    }
+    try {
+      await exportInseminationPdf({ queen: selectedQueen, form });
+      toast.success("Ficha PDF generada");
+    } catch {
+      toast.error("No se pudo generar el PDF");
+    }
+  };
 
   const mutation = useMutation({
     mutationFn: async (payload) => {
@@ -268,6 +284,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
           </Select>
         </Field>
       </div>
+      <Button type="button" variant="outline" size="sm" onClick={exportPdf} disabled={!selectedQueen} className="w-full sm:w-auto">
+        <FileDown className="h-3.5 w-3.5" />
+        Exportar ficha en PDF
+      </Button>
       {consanguinity && (
         <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
           No se puede inseminar por consanguinidad: {consanguinity}. Cambia la línea de zánganos o su origen.
