@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -79,7 +80,8 @@ export default function LocalUserDialog({ open, onOpenChange, user }) {
         </Select>
       </Field>
       <p className="rounded-lg bg-secondary px-3 py-2 text-[11.5px] leading-relaxed text-muted-foreground">
-        Sin contraseña: la persona solo puede crearla al activar su cuenta por invitación.
+        Esta ficha no guarda contraseñas ni concede acceso. Para acceder sin invitación, cada persona debe crear su cuenta y verificar su correo en el{" "}
+        <Link to="/register" className="font-semibold text-foreground underline underline-offset-2">registro con contraseña</Link>.
       </p>
     </FormDialog>
   );
