@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -38,7 +39,8 @@ const SECTIONS = [
   },
 ];
 
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ open, onOpen, onClose }) {
+  const [hoverOpened, setHoverOpened] = useState(false);
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const { data: settings } = useAppSettings();
@@ -49,8 +51,24 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <>
-      {open && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />}
+      {!open && (
+        <div
+          aria-hidden="true"
+          className="fixed inset-y-0 left-0 z-40 w-3 lg:hidden"
+          onMouseOver={() => {
+            setHoverOpened(true);
+            onOpen();
+          }}
+        />
+      )}
+      {open && !hoverOpened && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />}
       <aside
+        onMouseOut={(event) => {
+          if (hoverOpened && !event.currentTarget.contains(event.relatedTarget)) {
+            setHoverOpened(false);
+            onClose();
+          }
+        }}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-transform duration-300 lg:translate-x-0",
           open ? "translate-x-0" : "-translate-x-full"
@@ -75,7 +93,13 @@ export default function Sidebar({ open, onClose }) {
               <p className="truncate text-[11px] text-sidebar-foreground/70">{tagline}</p>
             </div>
           </div>
-          <button onClick={onClose} className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 lg:hidden">
+          <button
+            onClick={() => {
+              setHoverOpened(false);
+              onClose();
+            }}
+            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 lg:hidden"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -94,7 +118,10 @@ export default function Sidebar({ open, onClose }) {
                     <Link
                       key={item.href}
                       to={item.href}
-                      onClick={onClose}
+                      onClick={() => {
+                        setHoverOpened(false);
+                        onClose();
+                      }}
                       className={cn(
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-200 ease-out",
                         active
