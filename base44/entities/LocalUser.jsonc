@@ -2,9 +2,13 @@
   "type": "object",
   "name": "LocalUser",
   "properties": {
-    "full_name": {
+    "first_name": {
       "type": "string",
-      "description": "Nombre completo de la persona"
+      "description": "Nombre de la persona"
+    },
+    "last_name": {
+      "type": "string",
+      "description": "Apellidos de la persona"
     },
     "email": {
       "type": "string",
@@ -27,7 +31,7 @@
     }
   },
   "required": [
-    "full_name"
+    "first_name"
   ],
   "rls": {
     "read": {

@@ -1,32 +1,15 @@
-import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
-
-const EMPTY = { full_name: "", email: "", role: "user", notes: "" };
+import { useLocalUserForm } from "@/lib/localUsers";
 
 export default function LocalUserDialog({ open, onOpenChange, user }) {
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useLocalUserForm(open, user);
   const queryClient = useQueryClient();
-
-  useEffect(() => {
-    if (!open) return;
-    setForm(
-      user
-        ? {
-            full_name: user.full_name ?? "",
-            email: user.email ?? "",
-            role: user.role ?? "user",
-            notes: user.notes ?? "",
-          }
-        : EMPTY,
-    );
-  }, [open, user]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -44,9 +27,10 @@ export default function LocalUserDialog({ open, onOpenChange, user }) {
 
   const submit = (event) => {
     event.preventDefault();
-    const full_name = form.full_name.trim();
+    const first_name = form.first_name.trim();
+    const last_name = form.last_name.trim();
     const email = form.email.trim();
-    if (!full_name) {
+    if (!first_name) {
       toast.error("Escribe el nombre de la persona");
       return;
     }
@@ -54,7 +38,7 @@ export default function LocalUserDialog({ open, onOpenChange, user }) {
       toast.error("El correo no es válido");
       return;
     }
-    mutation.mutate({ full_name, email, role: form.role, notes: form.notes.trim() });
+    mutation.mutate({ first_name, last_name, email, role: form.role });
   };
 
   return (
@@ -67,9 +51,14 @@ export default function LocalUserDialog({ open, onOpenChange, user }) {
       submitting={mutation.isPending}
       submitLabel={user ? "Guardar cambios" : "Agregar persona"}
     >
-      <Field label="Nombre completo *">
-        <Input value={form.full_name} onChange={(e) => set("full_name", e.target.value)} placeholder="Nombre y apellidos" />
-      </Field>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Nombre *">
+          <Input value={form.first_name} onChange={(e) => set("first_name", e.target.value)} placeholder="Nombre" />
+        </Field>
+        <Field label="Apellidos">
+          <Input value={form.last_name} onChange={(e) => set("last_name", e.target.value)} placeholder="Apellidos" />
+        </Field>
+      </div>
       <Field label="Correo (opcional)">
         <Input
           type="email"
@@ -89,9 +78,9 @@ export default function LocalUserDialog({ open, onOpenChange, user }) {
           </SelectContent>
         </Select>
       </Field>
-      <Field label="Notas">
-        <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} />
-      </Field>
+      <p className="rounded-lg bg-secondary px-3 py-2 text-[11.5px] leading-relaxed text-muted-foreground">
+        Sin contraseña: la persona solo puede crearla al activar su cuenta por invitación.
+      </p>
     </FormDialog>
   );
 }

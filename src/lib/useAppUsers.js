@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { localUserName } from "@/lib/localUsers";
 
 export const userLabel = (user) => user?.full_name || user?.email || "Sin nombre";
 
@@ -29,11 +30,8 @@ export default function useAppUsers() {
 
       const locals = await base44.entities.LocalUser.list().catch(() => []);
       const localItems = toItems(locals).map((item) => ({
-        id: item.id,
-        full_name: item.full_name,
-        email: item.email,
-        role: item.role,
-        notes: item.notes,
+        ...item,
+        full_name: localUserName(item),
         isLocal: true,
       }));
 
