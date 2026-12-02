@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { DRONE_STATUS, DRONE_STATUS_OPTIONS, fmtDate } from "@/lib/labels";
+import { isDroneViable } from "@/lib/droneViability";
 
 export const Route = createFileRoute("/_authed/zanganos")({
   head: () => ({ meta: [{ title: "Zánganos · Apiario" }] }),
@@ -168,7 +169,7 @@ function DronesPage() {
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{drone.colony || "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(drone.emergenceDate)}</td>
                     <td className="px-5 py-3 text-[12.5px] font-medium text-foreground/80">
-                      {drone.viable ? "Sí" : "No"}
+                      {isDroneViable(drone.emergenceDate) ? "Sí" : "No"}
                     </td>
                     <td className="px-5 py-3">
                       <StatusBadge value={drone.status} map={DRONE_STATUS} />

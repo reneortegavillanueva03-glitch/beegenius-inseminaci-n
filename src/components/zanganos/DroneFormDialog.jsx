@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { DRONE_STATUS_OPTIONS } from "@/lib/labels";
+import { isDroneViable } from "@/lib/droneViability";
 
 const EMPTY = {
   code: "",
@@ -15,21 +16,7 @@ const EMPTY = {
   colony: "",
   emergenceDate: "",
   status: "disponible",
-  viable: false,
   notes: "",
-};
-
-const VIABLE_DAYS = 15;
-
-// El campo Viable solo se habilita cuando el nacimiento es al menos 15 días antes de hoy
-const isViableEligible = (dateStr) => {
-  if (!dateStr) return false;
-  const birth = new Date(`${dateStr}T00:00:00`);
-  if (Number.isNaN(birth.getTime())) return false;
-  const limit = new Date();
-  limit.setHours(0, 0, 0, 0);
-  limit.setDate(limit.getDate() - VIABLE_DAYS);
-  return birth <= limit;
 };
 
 // Código sugerido e independiente de la colmena: APN-Z001, APN-Z002, ...
@@ -55,7 +42,6 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
         colony: drone.colony ?? "",
         emergenceDate: drone.emergenceDate ?? "",
         status: drone.status ?? "disponible",
-        viable: !!drone.viable,
         notes: drone.notes ?? "",
       });
       return;
@@ -78,15 +64,6 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const viableEligible = isViableEligible(form.emergenceDate);
-
-  const setEmergence = (value) =>
-    setForm((prev) => ({
-      ...prev,
-      emergenceDate: value,
-      viable: isViableEligible(value) ? prev.viable : false,
-    }));
-
   const mutation = useMutation({
     mutationFn: (payload) =>
       drone ? base44.entities.Drone.update(drone.id, payload) : base44.entities.Drone.create(payload),
@@ -104,7 +81,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       toast.error("El código del zángano es obligatorio");
       return;
     }
-    mutation.mutate({ ...form, code: form.code.trim(), viable: viableEligible && !!form.viable });
+    mutation.mutate({ ...form, code: form.code.trim(), viable: isDroneViable(form.emergenceDate) });
   };
 
   return (
@@ -165,29 +142,14 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
           </Select>
         </Field>
         <Field label="Nacimiento">
-          <Input type="date" value={form.emergenceDate} onChange={(e) => setEmergence(e.target.value)} />
+          <Input
+            type="date"
+            value={form.emergenceDate}
+            onChange={(e) => set("emergenceDate", e.target.value)}
+          />
         </Field>
-        <Field
-          label="Viable"
-          hint={
-            viableEligible
-              ? "Zángano listo para la colecta de semen."
-              : "Se habilita cuando el nacimiento es 15 días antes de hoy."
-          }
-        >
-          <Select
-            value={form.viable ? "si" : "no"}
-            onValueChange={(v) => set("viable", v === "si")}
-            disabled={!viableEligible}
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="si">Sí</SelectItem>
-              <SelectItem value="no">No</SelectItem>
-            </SelectContent>
-          </Select>
+        <Field label="Viable" hint="Automático: zángano de 15 a 40 días desde el nacimiento.">
+          <Input value={isDroneViable(form.emergenceDate) ? "Sí" : "No"} readOnly disabled />
         </Field>
       </div>
       <Field label="Notas">
