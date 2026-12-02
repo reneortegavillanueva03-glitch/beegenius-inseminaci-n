@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { TREATMENT_STATUS, TREATMENT_STATUS_OPTIONS, TREATMENT_TYPE, fmtDate } from "@/lib/labels";
+import { treatmentEfficacy } from "@/lib/treatmentEfficacy";
 
 export const Route = createFileRoute("/_authed/tratamientos")({
   head: () => ({ meta: [{ title: "Tratamientos · Apiario" }] }),
@@ -125,10 +126,10 @@ function TreatmentsPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left">
+            <table className="w-full min-w-[940px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Código", "Tipo", "Producto", "Aplicado en", "Aplicación", "Próxima", "Estado", ""].map(
+                  {["Código", "Tipo", "Producto", "Aplicado en", "Aplicación", "Próxima", "Eficacia varroa", "Estado", ""].map(
                     (head, index) => (
                       <th
                         key={head || `col-${index}`}
@@ -157,6 +158,13 @@ function TreatmentsPage() {
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{treatment.target || "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(treatment.date)}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(treatment.nextDate)}</td>
+                    <td className="num px-5 py-3 text-[12.5px]">
+                      {treatmentEfficacy(treatment) == null ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : (
+                        <span className="font-semibold text-foreground/80">{treatmentEfficacy(treatment)} %</span>
+                      )}
+                    </td>
                     <td className="px-5 py-3">
                       <StatusBadge value={treatment.status} map={TREATMENT_STATUS} />
                     </td>
@@ -174,6 +182,13 @@ function TreatmentsPage() {
                             { label: "Fecha de aplicación", value: fmtDate(treatment.date) },
                             { label: "Próxima aplicación", value: fmtDate(treatment.nextDate) },
                             { label: "Días de carencia", value: treatment.withdrawalDays },
+                            { label: "Varroa antes (%)", value: treatment.varroaBefore },
+                            { label: "Varroa después (%)", value: treatment.varroaAfter },
+                            {
+                              label: "Eficacia del tratamiento",
+                              value:
+                                treatmentEfficacy(treatment) == null ? "" : `${treatmentEfficacy(treatment)} %`,
+                            },
                             { label: "Responsable", value: treatment.responsible },
                             { label: "Estado", value: TREATMENT_STATUS[treatment.status]?.label ?? treatment.status },
                             { label: "Notas", value: treatment.notes },

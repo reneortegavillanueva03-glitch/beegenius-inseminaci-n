@@ -11,6 +11,7 @@ import FormDialog from "@/components/common/FormDialog";
 import { Button } from "@/components/ui/button";
 import CrossingSuggestions from "@/components/inseminations/CrossingSuggestions";
 import { evaluateCrossing } from "@/lib/inseminationCrossing";
+import { crossKinship, formatCoefficient } from "@/lib/pedigree";
 import { computeGeneticHealth } from "@/lib/geneticHealth";
 import { exportInseminationPdf } from "@/lib/inseminationPdf";
 import { DRONE_TYPE, RESULT_OPTIONS } from "@/lib/labels";
@@ -70,6 +71,14 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     },
   });
 
+  const { data: motherQueens = [] } = useQuery({
+    queryKey: ["mother-queens"],
+    queryFn: async () => {
+      const page = await base44.entities.MotherQueen.list({ sort: "code", limit: 300 });
+      return page.items;
+    },
+  });
+
   const { data: users = [] } = useAppUsers();
   const technicianOptions = users.map((user) => ({ value: userLabel(user), label: userLabel(user) }));
   if (form.technician && !technicianOptions.some((option) => option.value === form.technician)) {
@@ -84,6 +93,14 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
   const selectedQueen = queens.find((item) => item.id === form.queenId);
   const selectedDrone = drones.find((item) => item.code === form.droneCode);
   const crossing = evaluateCrossing({ queen: selectedQueen, drone: selectedDrone });
+
+  // Pedigrí de tres generaciones: parentesco entre la reina y la madre de los zánganos
+  const kinship = crossKinship({
+    queens,
+    motherQueens,
+    queenCode: selectedQueen?.code,
+    droneMotherCode: (selectedDrone?.motherCode ?? "").trim(),
+  });
 
   // Línea en ROJO: se advierte antes de guardar que el cruce empeora la diversidad
   const lineHealth = useMemo(() => {
@@ -140,6 +157,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     { label: "Madre de la reina", value: queenMother },
     { label: "Madre del zángano", value: droneMother },
     { label: "¿Son iguales?", value: mothersEqual ? "SÍ" : "NO" },
+    { label: "Parentesco", value: selectedDrone ? kinship.degree : "" },
+    { label: "Consanguinidad estimada", value: selectedDrone ? formatCoefficient(kinship.coefficient) : "" },
     { label: "Resultado", value: resultLabel, className: resultClass },
   ];
 
@@ -177,10 +196,24 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
           inseminationDate: payload.date,
         });
       }
+      // Agenda biológica: revisión de aceptación y postura a los 3, 7 y 14 días
+      if (!insemination && payload.date) {
+        const start = new Date(`${payload.date}T00:00:00`);
+        await base44.entities.Task.bulkCreate(
+          [3, 7, 14].map((day) => ({
+            title: `Revisión día ${day} · ${payload.queenCode}`,
+            type: "revision",
+            dueDate: new Date(start.getTime() + day * 86400000).toISOString().slice(0, 10),
+            queenCode: payload.queenCode,
+            done: false,
+          }))
+        );
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inseminations"] });
       queryClient.invalidateQueries({ queryKey: ["queens"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success(insemination ? "Inseminación actualizada" : "Inseminación registrada");
       onOpenChange(false);
     },
@@ -412,6 +445,13 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       {crossing?.level === "ok" && (
         <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
           {crossing.message}
+        </p>
+      )}
+      {selectedDrone && crossing?.level !== "blocked" && kinship.level !== "none" && (
+        <p className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+          Parentesco detectado: {kinship.degree}
+          {kinship.sharedAncestor ? ` (ancestro común ${kinship.sharedAncestor})` : ""}. Consanguinidad estimada{" "}
+          {formatCoefficient(kinship.coefficient)}. Se recomienda un lote de otra madre.
         </p>
       )}
       <Field label="Notas">

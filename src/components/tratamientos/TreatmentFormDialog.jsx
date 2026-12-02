@@ -21,6 +21,8 @@ const EMPTY = {
   date: today(),
   nextDate: "",
   withdrawalDays: "",
+  varroaBefore: "",
+  varroaAfter: "",
   responsible: "",
   status: "programado",
   notes: "",
@@ -85,6 +87,8 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
             date: treatment.date ?? "",
             nextDate: treatment.nextDate ?? "",
             withdrawalDays: treatment.withdrawalDays ?? "",
+            varroaBefore: treatment.varroaBefore ?? "",
+            varroaAfter: treatment.varroaAfter ?? "",
             responsible: treatment.responsible ?? "",
             status: treatment.status ?? "programado",
             notes: treatment.notes ?? "",
@@ -118,6 +122,8 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
       ...form,
       code: form.code.trim(),
       withdrawalDays: form.withdrawalDays ? Number(form.withdrawalDays) : undefined,
+      varroaBefore: form.varroaBefore === "" ? undefined : Number(form.varroaBefore),
+      varroaAfter: form.varroaAfter === "" ? undefined : Number(form.varroaAfter),
       nextDate: form.nextDate || undefined,
     });
   };
@@ -201,6 +207,26 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
             value={form.withdrawalDays}
             onChange={(e) => set("withdrawalDays", e.target.value)}
             placeholder="15"
+          />
+        </Field>
+        <Field label="Varroa antes (%)">
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.varroaBefore}
+            onChange={(e) => set("varroaBefore", e.target.value)}
+            placeholder="6.0"
+          />
+        </Field>
+        <Field label="Varroa después (%)">
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.varroaAfter}
+            onChange={(e) => set("varroaAfter", e.target.value)}
+            placeholder="0.8"
           />
         </Field>
         <Field label="Responsable">

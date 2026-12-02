@@ -9,6 +9,7 @@ import EmptyState from "@/components/common/EmptyState";
 import QueenFormDialog from "@/components/queens/QueenFormDialog";
 import FollowUpDialog from "@/components/queens/FollowUpDialog";
 import QueenInseminationPanel from "@/components/queens/QueenInseminationPanel";
+import PedigreeCard from "@/components/queens/PedigreeCard";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -169,6 +170,8 @@ function QueenDetailPage() {
 
         <div className="space-y-4">
           <QueenInseminationPanel inseminations={inseminations} />
+
+          <PedigreeCard queen={queen} />
 
           <div className="panel p-5">
             <h2 className="font-heading text-[15px] font-bold tracking-tight">Revisiones</h2>

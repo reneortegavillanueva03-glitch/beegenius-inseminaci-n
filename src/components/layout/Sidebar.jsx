@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
@@ -15,6 +15,8 @@ const SECTIONS = [
       { href: "/inseminaciones", label: "Inseminaciones", icon: Syringe },
       { href: "/nucleos", label: "Núcleos", icon: Boxes },
       { href: "/colmenas", label: "Colmenas", icon: Container },
+      { href: "/revisiones", label: "Revisiones", icon: ClipboardList },
+      { href: "/produccion", label: "Cosechas", icon: Droplets },
       { href: "/apiarios", label: "Apiarios", icon: MapPin },
       { href: "/lugares", label: "Lugares", icon: Map },
       { href: "/tratamientos", label: "Tratamientos", icon: Pill },
@@ -25,7 +27,9 @@ const SECTIONS = [
     items: [
       { href: "/lineas", label: "Líneas", icon: Hexagon },
       { href: "/reinas-madres", label: "Reinas madres", icon: Award },
+      { href: "/seleccion", label: "Selección", icon: Trophy },
       { href: "/tareas", label: "Tareas", icon: ListChecks },
+      { href: "/calendario", label: "Agenda", icon: CalendarClock },
       { href: "/informes", label: "Informes", icon: BarChart3 },
     ],
   },

@@ -1,0 +1,72 @@
+{
+  "type": "object",
+  "name": "Harvest",
+  "properties": {
+    "hiveCode": {
+      "type": "string",
+      "description": "Colmena cosechada"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la cosecha"
+    },
+    "kg": {
+      "type": "number",
+      "description": "Kilos cosechados"
+    },
+    "line": {
+      "type": "string",
+      "description": "L\u00ednea de la reina de la colmena, para comparar rendimiento por l\u00ednea"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "hiveCode",
+    "date",
+    "kg"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

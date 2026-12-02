@@ -50,6 +50,14 @@
       "type": "number",
       "description": "D\u00edas de carencia antes de cosechar miel"
     },
+    "varroaBefore": {
+      "type": "number",
+      "description": "Infestaci\u00f3n de varroa antes del tratamiento (% de \u00e1caros por 100 abejas)"
+    },
+    "varroaAfter": {
+      "type": "number",
+      "description": "Infestaci\u00f3n de varroa despu\u00e9s del tratamiento (% de \u00e1caros por 100 abejas)"
+    },
     "responsible": {
       "type": "string",
       "description": "Responsable de la aplicaci\u00f3n"

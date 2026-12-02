@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "name": "HiveInspection",
+  "properties": {
+    "hiveCode": {
+      "type": "string",
+      "description": "Colmena revisada"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la revisi\u00f3n"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "rutina",
+        "postura",
+        "sanidad",
+        "alimentacion",
+        "otro"
+      ],
+      "enumColors": [
+        "blue",
+        "green",
+        "red",
+        "yellow",
+        "gray"
+      ],
+      "default": "rutina"
+    },
+    "colony": {
+      "type": "string",
+      "enum": [
+        "fuerte",
+        "media",
+        "debil"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "description": "Fuerza de la colonia observada"
+    },
+    "broodFrames": {
+      "type": "number",
+      "description": "Panales con cr\u00eda"
+    },
+    "honeyFrames": {
+      "type": "number",
+      "description": "Panales con reservas de miel"
+    },
+    "queenSeen": {
+      "type": "boolean",
+      "description": "Reina vista durante la revisi\u00f3n"
+    },
+    "queenCells": {
+      "type": "boolean",
+      "description": "Celdas reales presentes"
+    },
+    "varroaCount": {
+      "type": "number",
+      "description": "\u00c1caros de varroa por cada 100 abejas"
+    },
+    "technician": {
+      "type": "string",
+      "description": "Responsable de la revisi\u00f3n"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "hiveCode",
+    "date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
