@@ -10,6 +10,7 @@ import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import QueenFormDialog from "@/components/queens/QueenFormDialog";
 import ViewRecordButton from "@/components/common/ViewRecordButton";
+import GeneticHealthPanel from "@/components/genetic/GeneticHealthPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -210,6 +211,10 @@ function QueensPage() {
             </table>
           </div>
         )}
+      </div>
+
+      <div className="mt-4">
+        <GeneticHealthPanel />
       </div>
 
       <DeleteConfirmDialog

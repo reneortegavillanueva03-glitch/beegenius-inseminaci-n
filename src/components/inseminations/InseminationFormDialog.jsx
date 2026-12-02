@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileDown } from "lucide-react";
 import { toast } from "sonner";
@@ -10,6 +10,7 @@ import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { Button } from "@/components/ui/button";
 import { evaluateCrossing } from "@/lib/inseminationCrossing";
+import { computeGeneticHealth } from "@/lib/geneticHealth";
 import { exportInseminationPdf } from "@/lib/inseminationPdf";
 import { RESULT_OPTIONS } from "@/lib/labels";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
@@ -33,6 +34,7 @@ const EMPTY = {
 export default function InseminationFormDialog({ open, onOpenChange, queens = [], insemination }) {
   const [form, setForm] = useState(EMPTY);
   const [warningAccepted, setWarningAccepted] = useState(false);
+  const [criticalAccepted, setCriticalAccepted] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
@@ -79,6 +81,14 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
   const selectedQueen = queens.find((item) => item.id === form.queenId);
   const selectedDrone = drones.find((item) => item.code === form.droneCode);
   const crossing = evaluateCrossing({ queen: selectedQueen, drone: selectedDrone });
+
+  // Línea en ROJO: se advierte antes de guardar que el cruce empeora la diversidad
+  const lineHealth = useMemo(() => {
+    const line = (selectedQueen?.line ?? "").trim();
+    if (!line) return null;
+    return computeGeneticHealth({ queens, drones }).lines.find((item) => item.line === line) ?? null;
+  }, [queens, drones, selectedQueen?.line]);
+  const criticalLine = lineHealth?.level === "red";
 
   // Todos los lotes visibles, con etiqueta de color; los bloqueados no se pueden seleccionar
   const droneOptions = drones.map((drone) => {
@@ -131,6 +141,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
 
   useEffect(() => {
     setWarningAccepted(false);
+    setCriticalAccepted(false);
   }, [form.queenId, form.droneCode]);
 
   const exportPdf = async () => {
@@ -192,6 +203,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       toast.error("Confirma la advertencia de misma línea");
       return;
     }
+    if (criticalLine && !criticalAccepted) {
+      toast.error("Confirma la advertencia crítica de consanguinidad");
+      return;
+    }
     mutation.mutate({
       date: form.date,
       queenId: queen.id,
@@ -216,7 +231,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       description="La reina pasa automáticamente a estado inseminada o en postura."
       onSubmit={submit}
       submitting={mutation.isPending}
-      submitDisabled={blocked || pendingWarning}
+      submitDisabled={blocked || pendingWarning || (criticalLine && !criticalAccepted)}
       submitLabel={insemination ? "Guardar" : "Registrar"}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -330,6 +345,26 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         <FileDown className="h-3.5 w-3.5" />
         Exportar ficha en PDF
       </Button>
+      {criticalLine && (
+        <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
+          <p>
+            ADVERTENCIA CRÍTICA: Tu línea {lineHealth.line} ya está en {lineHealth.share}% de consanguinidad. Este cruce
+            empeorará la diversidad. ¿Estás seguro?
+          </p>
+          {criticalAccepted ? (
+            <p className="mt-1 font-medium">Advertencia crítica aceptada.</p>
+          ) : (
+            <div className="mt-2 flex gap-2">
+              <Button type="button" size="sm" onClick={() => setCriticalAccepted(true)}>
+                Sí, continuar
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => set("droneCode", "")}>
+                No
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
       {blocked && (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
           {crossing.message}

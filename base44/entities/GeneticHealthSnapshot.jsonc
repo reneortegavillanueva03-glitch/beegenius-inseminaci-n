@@ -1,0 +1,100 @@
+{
+  "type": "object",
+  "name": "GeneticHealthSnapshot",
+  "properties": {
+    "month": {
+      "type": "string",
+      "description": "Mes del registro en formato AAAA-MM"
+    },
+    "line": {
+      "type": "string",
+      "description": "L\u00ednea de cr\u00eda analizada"
+    },
+    "totalQueens": {
+      "type": "number",
+      "description": "Reinas activas de la l\u00ednea"
+    },
+    "distinctMothers": {
+      "type": "number",
+      "description": "Madres diferentes registradas en la l\u00ednea"
+    },
+    "dominantMother": {
+      "type": "string",
+      "description": "Madre con m\u00e1s hijas activas"
+    },
+    "dominantCount": {
+      "type": "number",
+      "description": "Hijas activas de la madre dominante"
+    },
+    "dominantShare": {
+      "type": "number",
+      "description": "Porcentaje de reinas hijas de la misma madre"
+    },
+    "diversity": {
+      "type": "number",
+      "description": "Porcentaje de diversidad de la l\u00ednea"
+    },
+    "droneLots": {
+      "type": "number",
+      "description": "Lotes de z\u00e1nganos aptos para abrir sangre en la l\u00ednea"
+    },
+    "level": {
+      "type": "string",
+      "enum": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "red"
+      ]
+    }
+  },
+  "required": [
+    "month",
+    "line"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

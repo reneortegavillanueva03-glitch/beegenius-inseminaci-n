@@ -8,6 +8,7 @@ import MonthlyChart from "@/components/dashboard/MonthlyChart";
 import StatusPanel from "@/components/dashboard/StatusPanel";
 import UpcomingList from "@/components/dashboard/UpcomingList";
 import RecentTable from "@/components/dashboard/RecentTable";
+import GeneticHealthPanel from "@/components/genetic/GeneticHealthPanel";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/")({
@@ -234,6 +235,10 @@ function DashboardPage() {
           </div>
         </>
       )}
+
+      <div className="mt-4">
+        <GeneticHealthPanel />
+      </div>
     </>
   );
 }
