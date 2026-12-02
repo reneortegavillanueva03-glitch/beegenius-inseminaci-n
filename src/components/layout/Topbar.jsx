@@ -32,7 +32,7 @@ export default function Topbar({ onMenu }) {
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-10">
         <button
           onClick={onMenu}
-          className="rounded-lg p-2 text-foreground/70 hover:bg-secondary lg:hidden"
+          className="rounded-lg p-2 text-foreground/70 hover:bg-secondary"
           aria-label="Abrir menú"
         >
           <Menu className="h-5 w-5" />

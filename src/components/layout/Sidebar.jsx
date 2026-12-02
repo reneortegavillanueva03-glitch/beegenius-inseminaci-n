@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, ChevronLeft, ChevronRight, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
@@ -39,7 +39,7 @@ const SECTIONS = [
   },
 ];
 
-export default function Sidebar({ open, onOpen, onClose, collapsed = false, onToggleCollapse }) {
+export default function Sidebar({ open, onOpen, onClose }) {
   const [hoverOpened, setHoverOpened] = useState(false);
   const hoverTimer = useRef(null);
   const { pathname } = useLocation();
@@ -69,28 +69,18 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
   return (
     <>
       {!open && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-y-0 left-0 z-40 w-4 lg:hidden"
-          onMouseOver={openOnHover}
-        />
+        <div aria-hidden="true" className="fixed inset-y-0 left-0 z-40 w-4" onMouseOver={openOnHover} />
       )}
-      {open && !hoverOpened && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />}
+      {open && !hoverOpened && <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} />}
       <aside
         onMouseEnter={openOnHover}
         onMouseLeave={closeOnHover}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-all duration-300 lg:translate-x-0",
-          collapsed && "lg:w-[76px]",
+          "fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-transform duration-300",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div
-          className={cn(
-            "flex items-center gap-3 py-5",
-            collapsed ? "px-5 lg:flex-col lg:justify-center lg:gap-2 lg:px-0" : "justify-between px-5"
-          )}
-        >
+        <div className="flex items-center justify-between px-5 py-5">
           <div className="flex items-center gap-3">
             {settings?.logoUrl ? (
               <Image
@@ -104,7 +94,7 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
                 <Hexagon className="h-5 w-5" strokeWidth={2.6} />
               </div>
             )}
-            <div className={cn("min-w-0", collapsed && "lg:hidden")}>
+            <div className="min-w-0">
               <p className="truncate font-heading text-[15px] font-extrabold tracking-tight text-white">{appName}</p>
               <p className="truncate text-[11px] text-sidebar-foreground/70">{tagline}</p>
             </div>
@@ -114,31 +104,18 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
               setHoverOpened(false);
               onClose();
             }}
-            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 lg:hidden"
+            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10"
           >
             <X className="h-4 w-4" />
-          </button>
-          <button
-            onClick={onToggleCollapse}
-            title={collapsed ? "Maximizar menú" : "Minimizar menú"}
-            className="hidden rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 hover:text-white lg:inline-flex"
-          >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
           </button>
         </div>
 
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-4">
           {SECTIONS.map((section) => (
             <div key={section.title} className="mb-6">
-              <p
-                className={cn(
-                  "px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50",
-                  collapsed && "lg:hidden"
-                )}
-              >
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50">
                 {section.title}
               </p>
-              {collapsed && <div className="mx-3 mb-2 hidden border-t border-sidebar-border lg:block" />}
               <div className="space-y-1">
                 {section.items.map((item) => {
                   const active = isActive(item.href);
@@ -151,10 +128,8 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
                         setHoverOpened(false);
                         onClose();
                       }}
-                      title={item.label}
                       className={cn(
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-200 ease-out",
-                        collapsed && "lg:justify-center lg:px-0",
                         active
                           ? "bg-white/10 text-white"
                           : "text-sidebar-foreground/85 hover:translate-x-1 hover:bg-white/10 hover:text-white"
@@ -176,7 +151,7 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
                             : "opacity-80 group-hover:scale-110 group-hover:text-[hsl(var(--honey))] group-hover:opacity-100"
                         )}
                       />
-                      <span className={cn(collapsed && "lg:hidden")}>{item.label}</span>
+                      {item.label}
                     </Link>
                   );
                 })}
@@ -186,16 +161,11 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
-          <div
-            className={cn(
-              "flex items-center gap-3 rounded-xl px-2 py-2",
-              collapsed && "lg:flex-col lg:gap-2 lg:px-0"
-            )}
-          >
+          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white">
               {(user?.full_name || user?.email || "A").slice(0, 1).toUpperCase()}
             </div>
-            <div className={cn("min-w-0 flex-1", collapsed && "lg:hidden")}>
+            <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-medium text-white">{user?.full_name || "Apicultor"}</p>
               <p className="truncate text-[11px] text-sidebar-foreground/60">{user?.email}</p>
             </div>
