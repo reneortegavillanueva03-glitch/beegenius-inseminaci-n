@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { Button } from "@/components/ui/button";
+import CrossingSuggestions from "@/components/inseminations/CrossingSuggestions";
 import { evaluateCrossing } from "@/lib/inseminationCrossing";
 import { computeGeneticHealth } from "@/lib/geneticHealth";
 import { exportInseminationPdf } from "@/lib/inseminationPdf";
@@ -288,6 +289,14 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             ))}
           </div>
         </Field>
+        <div className="sm:col-span-2">
+          <CrossingSuggestions
+            queen={selectedQueen}
+            drones={drones}
+            selectedCode={form.droneCode}
+            onSelect={(code) => set("droneCode", code)}
+          />
+        </div>
         <Field label="N.º de zánganos">
           <Input
             type="number"
