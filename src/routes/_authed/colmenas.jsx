@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Container, Droplets, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import HiveFormDialog from "@/components/colmenas/HiveFormDialog";
 import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { HIVE_STATUS, fmtDate } from "@/lib/labels";
+import useApiaryFilter from "@/hooks/useApiaryFilter";
 
 export const Route = createFileRoute("/_authed/colmenas")({
   head: () => ({ meta: [{ title: "Colmenas · Apiario" }] }),
@@ -24,6 +25,7 @@ function HivesPage() {
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const queryClient = useQueryClient();
+  const apiaryFilter = useApiaryFilter();
 
   const { data: hives = [], isLoading } = useQuery({
     queryKey: ["hives"],
@@ -72,6 +74,8 @@ function HivesPage() {
     setDialogOpen(true);
   };
 
+  const visible = apiaryFilter ? hives.filter((hive) => hive.location === apiaryFilter) : hives;
+
   return (
     <>
       <PageHeader
@@ -92,7 +96,7 @@ function HivesPage() {
             <div key={item} className="h-44 animate-pulse rounded-2xl bg-secondary/60" />
           ))}
         </div>
-      ) : hives.length === 0 ? (
+      ) : visible.length === 0 ? (
         <div className="panel">
           <EmptyState
             icon={Container}
@@ -108,7 +112,7 @@ function HivesPage() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {hives.map((hive) => (
+          {visible.map((hive) => (
             <div key={hive.id} className="panel p-5">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -137,6 +141,11 @@ function HivesPage() {
                       { label: "Notas", value: hive.notes },
                     ]}
                   />
+                  <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[11.5px]">
+                    <Link to="/colmenas/$hiveId" params={{ hiveId: hive.id }}>
+                      Ficha
+                    </Link>
+                  </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(hive)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>

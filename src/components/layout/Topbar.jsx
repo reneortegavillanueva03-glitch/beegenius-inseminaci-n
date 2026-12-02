@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Menu, ChevronDown, LogOut, CalendarDays, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
+import useApiaryFilter from "@/hooks/useApiaryFilter";
+import { setApiaryFilter } from "@/lib/apiaryFilter";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TaskAlerts from "@/components/layout/TaskAlerts";
 import {
   DropdownMenu,
@@ -15,6 +20,15 @@ export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
   const { user, logout } = useAuth();
   const [today, setToday] = useState("");
   const season = new Date().getFullYear();
+  const apiaryFilter = useApiaryFilter();
+
+  const { data: apiaries = [] } = useQuery({
+    queryKey: ["apiaries"],
+    queryFn: async () => {
+      const page = await base44.entities.Apiary.list({ sort: "name", limit: 100 });
+      return page.items;
+    },
+  });
 
   useEffect(() => {
     setToday(
@@ -56,6 +70,24 @@ export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
           <span className="hidden rounded-full border border-border bg-card px-3 py-1 text-[11.5px] font-medium text-muted-foreground md:inline">
             Temporada {season}
           </span>
+          <div className="hidden md:block">
+            <Select
+              value={apiaryFilter || "todos"}
+              onValueChange={(value) => setApiaryFilter(value === "todos" ? "" : value)}
+            >
+              <SelectTrigger className="h-8 w-[172px] bg-card text-[11.5px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos los apiarios</SelectItem>
+                {apiaries.map((item) => (
+                  <SelectItem key={item.id} value={item.name}>
+                    {item.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <TaskAlerts />
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-2.5 transition-colors hover:bg-secondary">

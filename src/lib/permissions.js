@@ -14,6 +14,7 @@ const MODULES = {
     "/tareas",
     "/calendario",
     "/inventario",
+    "/etiquetas",
   ],
   campo: [
     "/",
@@ -26,6 +27,7 @@ const MODULES = {
     "/tareas",
     "/calendario",
     "/inventario",
+    "/etiquetas",
   ],
   laboratorio: [
     "/",
@@ -40,8 +42,9 @@ const MODULES = {
     "/informes",
     "/tareas",
     "/calendario",
+    "/etiquetas",
   ],
-  comercial: ["/", "/pedidos", "/reinas", "/finanzas", "/informes", "/calendario"],
+  comercial: ["/", "/pedidos", "/reinas", "/finanzas", "/informes", "/calendario", "/etiquetas"],
 };
 
 export const ROLE_MODULE_LIST = MODULES;

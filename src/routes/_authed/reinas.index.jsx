@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { QUEEN_STATUS, QUEEN_STATUS_OPTIONS, DRONE_TYPE, fmtDate } from "@/lib/labels";
 import { markingForQueen, needsReplacement } from "@/lib/queenMarking";
+import useApiaryFilter from "@/hooks/useApiaryFilter";
 
 export const Route = createFileRoute("/_authed/reinas/")({
   head: () => ({ meta: [{ title: "Reinas · Apiario" }] }),
@@ -30,6 +31,7 @@ function QueensPage() {
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const queryClient = useQueryClient();
+  const apiaryFilter = useApiaryFilter();
 
   const { data: queens = [], isLoading } = useQuery({
     queryKey: ["queens", status, search],
@@ -78,6 +80,8 @@ function QueensPage() {
     setDialogOpen(true);
   };
 
+  const visible = apiaryFilter ? queens.filter((queen) => queen.apiary === apiaryFilter) : queens;
+
   return (
     <>
       <PageHeader
@@ -115,7 +119,7 @@ function QueensPage() {
             ))}
           </SelectContent>
         </Select>
-        <span className="num text-[12px] text-muted-foreground sm:ml-auto">{queens.length} registros</span>
+        <span className="num text-[12px] text-muted-foreground sm:ml-auto">{visible.length} registros</span>
       </div>
 
       <div className="panel overflow-hidden">
@@ -125,7 +129,7 @@ function QueensPage() {
               <div key={row} className="h-9 animate-pulse rounded-lg bg-secondary" />
             ))}
           </div>
-        ) : queens.length === 0 ? (
+        ) : visible.length === 0 ? (
           <EmptyState
             icon={Crown}
             title="Todavía no hay reinas registradas"
@@ -153,7 +157,7 @@ function QueensPage() {
                 </tr>
               </thead>
               <tbody>
-                {queens.map((queen) => (
+                {visible.map((queen) => (
                   <tr key={queen.id} className="border-b border-border transition-colors last:border-0 hover:bg-secondary/40">
                     <td className="px-5 py-3">
                       <Link

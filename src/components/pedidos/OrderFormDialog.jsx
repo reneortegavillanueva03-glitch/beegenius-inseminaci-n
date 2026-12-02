@@ -10,12 +10,15 @@ import FormDialog from "@/components/common/FormDialog";
 import { QUEEN_ORDER_STATUS_OPTIONS } from "@/lib/labels";
 import { logAudit } from "@/lib/audit";
 
+const today = () => new Date().toISOString().slice(0, 10);
+
 const EMPTY = {
   code: "",
   customer: "",
   contact: "",
   line: "",
   quantity: "",
+  unitPrice: "",
   deliveryDate: "",
   status: "pendiente",
   notes: "",
@@ -43,6 +46,7 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
             contact: order.contact ?? "",
             line: order.line ?? "",
             quantity: order.quantity ?? "",
+            unitPrice: order.unitPrice ?? "",
             deliveryDate: order.deliveryDate ?? "",
             status: order.status ?? "pendiente",
             notes: order.notes ?? "",
@@ -64,10 +68,30 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
         action: order ? "actualizado" : "creado",
         detail: [payload.customer, `${payload.quantity} reinas`].filter(Boolean).join(" · "),
       });
+      // Al entregar el pedido, el ingreso por la venta de reinas entra solo a Finanzas
+      const delivered = payload.status === "entregado" && order?.status !== "entregado";
+      if (delivered && Number(payload.unitPrice) > 0) {
+        const existing = await base44.entities.FinanceRecord.filter(
+          { reference: payload.code, kind: "ingreso" },
+          { limit: 1 }
+        );
+        if (!existing.items.length) {
+          await base44.entities.FinanceRecord.create({
+            date: payload.deliveryDate || today(),
+            kind: "ingreso",
+            category: "reinas",
+            amount: Number(payload.quantity) * Number(payload.unitPrice),
+            line: payload.line || "",
+            description: `${payload.quantity} reinas · ${payload.customer}`,
+            reference: payload.code,
+          });
+        }
+      }
       return record;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["queen-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["finance"] });
       toast.success(order ? "Pedido actualizado" : "Pedido registrado");
       onOpenChange(false);
     },
@@ -99,6 +123,7 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
       contact: form.contact,
       line: form.line,
       quantity: Number(form.quantity),
+      unitPrice: form.unitPrice === "" ? undefined : Number(form.unitPrice),
       deliveryDate: form.deliveryDate || undefined,
       status: form.status,
       notes: form.notes,
@@ -146,6 +171,16 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
             value={form.quantity}
             onChange={(e) => set("quantity", e.target.value)}
             placeholder="10"
+          />
+        </Field>
+        <Field label="Precio por reina (S/)">
+          <Input
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.unitPrice}
+            onChange={(e) => set("unitPrice", e.target.value)}
+            placeholder="25"
           />
         </Field>
         <Field label="Fecha de entrega">

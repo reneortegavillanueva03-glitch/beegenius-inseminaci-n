@@ -22,6 +22,10 @@
       "type": "number",
       "description": "Cantidad de reinas pedidas"
     },
+    "unitPrice": {
+      "type": "number",
+      "description": "Precio por reina; al entregar el pedido se registra el ingreso en Finanzas"
+    },
     "deliveryDate": {
       "type": "string",
       "format": "date",
