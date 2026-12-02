@@ -35,6 +35,31 @@
       "type": "number",
       "description": "Minutos de anestesia con CO2"
     },
+    "labTime": {
+      "type": "string",
+      "description": "Hora del protocolo de laboratorio (HH:MM)"
+    },
+    "temperature": {
+      "type": "number",
+      "description": "Temperatura de trabajo en grados Celsius"
+    },
+    "doseType": {
+      "type": "string",
+      "enum": [
+        "simple",
+        "doble"
+      ],
+      "enumColors": [
+        "gray",
+        "blue"
+      ],
+      "default": "simple",
+      "description": "Dosis aplicada: simple o doble"
+    },
+    "semenMotility": {
+      "type": "number",
+      "description": "Motilidad observada del semen usado, en porcentaje"
+    },
     "technician": {
       "type": "string"
     },

@@ -172,6 +172,13 @@ function InseminationsPage() {
                             { label: "N.º de zánganos", value: item.droneCount },
                             { label: "Semen", value: item.semenVolume ? `${item.semenVolume} µl` : "" },
                             { label: "CO₂", value: item.co2Minutes ? `${item.co2Minutes} min` : "" },
+                            { label: "Hora del protocolo", value: item.labTime },
+                            { label: "Temperatura", value: item.temperature ? `${item.temperature} °C` : "" },
+                            {
+                              label: "Dosis aplicada",
+                              value: item.doseType === "doble" ? "Doble" : item.doseType === "simple" ? "Simple" : "",
+                            },
+                            { label: "Motilidad del semen", value: item.semenMotility ? `${item.semenMotility}%` : "" },
                             { label: "Técnico", value: item.technician },
                             { label: "Resultado", value: RESULT[item.result]?.label ?? item.result },
                             { label: "Postura", value: fmtDate(item.layingDate) },

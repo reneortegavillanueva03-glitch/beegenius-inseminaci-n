@@ -31,6 +31,10 @@ const EMPTY = {
   droneCount: "",
   semenVolume: "",
   co2Minutes: "",
+  labTime: "",
+  temperature: "",
+  doseType: "simple",
+  semenMotility: "",
   technician: "",
   result: "pendiente",
   notes: "",
@@ -54,6 +58,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             droneCount: insemination.droneCount ?? "",
             semenVolume: insemination.semenVolume ?? "",
             co2Minutes: insemination.co2Minutes ?? "",
+            labTime: insemination.labTime ?? "",
+            temperature: insemination.temperature ?? "",
+            doseType: insemination.doseType ?? "simple",
+            semenMotility: insemination.semenMotility ?? "",
             technician: insemination.technician ?? "",
             result: insemination.result ?? "pendiente",
             notes: insemination.notes ?? "",
@@ -264,6 +272,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       droneCount: form.droneCount ? Number(form.droneCount) : undefined,
       semenVolume: form.semenVolume ? Number(form.semenVolume) : undefined,
       co2Minutes: form.co2Minutes ? Number(form.co2Minutes) : undefined,
+      labTime: form.labTime,
+      temperature: form.temperature ? Number(form.temperature) : undefined,
+      doseType: form.doseType || "simple",
+      semenMotility: form.semenMotility ? Number(form.semenMotility) : undefined,
       technician: form.technician,
       result: form.result,
       notes: form.notes,
@@ -364,6 +376,41 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             value={form.co2Minutes}
             onChange={(e) => set("co2Minutes", e.target.value)}
             placeholder="4"
+          />
+        </Field>
+        <Field label="Hora del protocolo">
+          <Input type="time" value={form.labTime} onChange={(e) => set("labTime", e.target.value)} />
+        </Field>
+        <Field label="Temperatura (°C)">
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.temperature}
+            onChange={(e) => set("temperature", e.target.value)}
+            placeholder="32"
+          />
+        </Field>
+        <Field label="Dosis aplicada">
+          <Select value={form.doseType || "simple"} onValueChange={(v) => set("doseType", v)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="simple">Dosis simple</SelectItem>
+              <SelectItem value="doble">Dosis doble</SelectItem>
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Motilidad del semen (%)">
+          <Input
+            type="number"
+            step="1"
+            min="0"
+            max="100"
+            value={form.semenMotility}
+            onChange={(e) => set("semenMotility", e.target.value)}
+            placeholder="85"
           />
         </Field>
         <Field label="Técnico">

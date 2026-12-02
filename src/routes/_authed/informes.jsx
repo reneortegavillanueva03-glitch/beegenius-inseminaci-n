@@ -8,6 +8,7 @@ import ExportExcelButton from "@/components/informes/ExportExcelButton";
 import ExportPdfButton from "@/components/informes/ExportPdfButton";
 import LineRanking from "@/components/informes/LineRanking";
 import SeasonComparison from "@/components/informes/SeasonComparison";
+import AcceptanceByGroup from "@/components/informes/AcceptanceByGroup";
 import { Activity, CheckCircle2, Crown, Syringe } from "lucide-react";
 
 export const Route = createFileRoute("/_authed/informes")({
@@ -115,6 +116,8 @@ function ReportsPage() {
           </div>
         </div>
       </div>
+
+      <AcceptanceByGroup />
 
       <SeasonComparison />
 

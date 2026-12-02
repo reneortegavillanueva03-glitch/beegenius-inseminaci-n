@@ -152,6 +152,19 @@ export async function createPdfReport({ title, subtitle = "", brand = "Apiario" 
       y += 6;
     },
 
+    image(dataUrl, size = 96, caption = "") {
+      ensure(size + 24);
+      doc.addImage(dataUrl, "PNG", margin, y, size, size);
+      if (caption) {
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8.5);
+        doc.setTextColor(...MUTED);
+        const lines = doc.splitTextToSize(caption, contentWidth - size - 18);
+        doc.text(lines, margin + size + 18, y + 16);
+      }
+      y += size + 18;
+    },
+
     save(filename) {
       const pages = doc.internal.getNumberOfPages();
       for (let page = 1; page <= pages; page += 1) {

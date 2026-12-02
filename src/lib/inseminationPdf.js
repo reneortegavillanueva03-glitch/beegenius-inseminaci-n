@@ -24,6 +24,10 @@ export async function exportInseminationPdf({ queen, form }) {
     ["N.º de zánganos", form.droneCount],
     ["Semen (µl)", form.semenVolume],
     ["CO₂ (min)", form.co2Minutes],
+    ["Hora del protocolo", form.labTime],
+    ["Temperatura (°C)", form.temperature],
+    ["Dosis aplicada", form.doseType === "doble" ? "Doble" : form.doseType === "simple" ? "Simple" : ""],
+    ["Motilidad del semen (%)", form.semenMotility],
     ["Técnico", form.technician],
     ["Resultado", RESULT[form.result]?.label ?? form.result],
   ]);
