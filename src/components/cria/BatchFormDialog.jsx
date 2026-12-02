@@ -1,0 +1,229 @@
+import { useEffect, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { base44 } from "@/api/base44Client";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import Field from "@/components/common/Field";
+import FormDialog from "@/components/common/FormDialog";
+import { BREEDING_BATCH_STATUS_OPTIONS, fmtDate } from "@/lib/labels";
+
+const today = () => new Date().toISOString().slice(0, 10);
+const addDays = (value, days) => {
+  if (!value) return "";
+  const date = new Date(`${value}T00:00:00`);
+  if (Number.isNaN(date.getTime())) return "";
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+
+const EMPTY = {
+  code: "",
+  graftDate: today(),
+  motherCode: "",
+  line: "",
+  cells: "",
+  acceptedCells: "",
+  destination: "",
+  status: "en_cria",
+  notes: "",
+};
+
+export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCode = "" }) {
+  const [form, setForm] = useState(EMPTY);
+  const queryClient = useQueryClient();
+
+  const { data: motherQueens = [] } = useQuery({
+    queryKey: ["mother-queens"],
+    queryFn: async () => {
+      const page = await base44.entities.MotherQueen.list({ sort: "code", limit: 300 });
+      return page.items;
+    },
+  });
+
+  const { data: lines = [] } = useQuery({
+    queryKey: ["lines"],
+    queryFn: async () => {
+      const page = await base44.entities.BreedingLine.list({ sort: "name", limit: 100 });
+      return page.items;
+    },
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    setForm(
+      batch
+        ? {
+            code: batch.code ?? "",
+            graftDate: batch.graftDate ?? "",
+            motherCode: batch.motherCode ?? "",
+            line: batch.line ?? "",
+            cells: batch.cells ?? "",
+            acceptedCells: batch.acceptedCells ?? "",
+            destination: batch.destination ?? "",
+            status: batch.status ?? "en_cria",
+            notes: batch.notes ?? "",
+          }
+        : { ...EMPTY, code: suggestedCode }
+    );
+  }, [open, batch, suggestedCode]);
+
+  const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const pickMother = (code) => {
+    const mother = motherQueens.find((item) => item.code === code);
+    setForm((prev) => ({ ...prev, motherCode: code, line: mother?.line || prev.line }));
+  };
+
+  const cageDate = addDays(form.graftDate, 10);
+  const emergenceDate = addDays(form.graftDate, 12);
+  const acceptance =
+    Number(form.cells) > 0 && form.acceptedCells !== ""
+      ? Math.round((Number(form.acceptedCells) / Number(form.cells)) * 100)
+      : null;
+
+  const mutation = useMutation({
+    mutationFn: (payload) =>
+      batch
+        ? base44.entities.BreedingBatch.update(batch.id, payload)
+        : base44.entities.BreedingBatch.create(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["batches"] });
+      toast.success(batch ? "Lote actualizado" : "Lote de cría registrado");
+      onOpenChange(false);
+    },
+    onError: () => toast.error("No se pudo guardar el lote"),
+  });
+
+  const submit = (event) => {
+    event.preventDefault();
+    if (!form.code.trim()) {
+      toast.error("El código del lote es obligatorio");
+      return;
+    }
+    if (!form.graftDate) {
+      toast.error("Indica la fecha de traslarve");
+      return;
+    }
+    mutation.mutate({
+      code: form.code.trim(),
+      graftDate: form.graftDate,
+      motherCode: form.motherCode,
+      line: form.line,
+      cells: form.cells === "" ? undefined : Number(form.cells),
+      acceptedCells: form.acceptedCells === "" ? undefined : Number(form.acceptedCells),
+      destination: form.destination,
+      status: form.status,
+      notes: form.notes,
+    });
+  };
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={batch ? "Editar lote de cría" : "Nuevo lote de cría"}
+      description="Un lote es un traslarve: celdas puestas el mismo día a partir de una reina madre."
+      onSubmit={submit}
+      submitting={mutation.isPending}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Código *">
+          <Input value={form.code} onChange={(e) => set("code", e.target.value)} placeholder="APN-LC-01" />
+        </Field>
+        <Field label="Fecha de traslarve *">
+          <Input type="date" value={form.graftDate} onChange={(e) => set("graftDate", e.target.value)} />
+        </Field>
+        <Field label="Reina madre">
+          <Select value={form.motherCode || "none"} onValueChange={(v) => pickMother(v === "none" ? "" : v)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona reina madre" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin asignar</SelectItem>
+              {motherQueens.map((mother) => (
+                <SelectItem key={mother.id} value={mother.code}>
+                  {mother.code}
+                  {mother.line ? ` · ${mother.line}` : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Línea">
+          <Select value={form.line || "none"} onValueChange={(v) => set("line", v === "none" ? "" : v)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona línea" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin línea</SelectItem>
+              {lines.map((line) => (
+                <SelectItem key={line.id} value={line.name}>
+                  {line.name}
+                  {line.code ? ` · ${line.code}` : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Celdas traslarvadas">
+          <Input
+            type="number"
+            min="0"
+            value={form.cells}
+            onChange={(e) => set("cells", e.target.value)}
+            placeholder="30"
+          />
+        </Field>
+        <Field label="Celdas aceptadas">
+          <Input
+            type="number"
+            min="0"
+            value={form.acceptedCells}
+            onChange={(e) => set("acceptedCells", e.target.value)}
+            placeholder="24"
+          />
+        </Field>
+        <Field label="Destino">
+          <Input
+            value={form.destination}
+            onChange={(e) => set("destination", e.target.value)}
+            placeholder="Núcleos de fecundación"
+          />
+        </Field>
+        <Field label="Estado">
+          <Select value={form.status} onValueChange={(v) => set("status", v)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {BREEDING_BATCH_STATUS_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </div>
+      <div className="grid gap-x-4 gap-y-1 rounded-lg border bg-secondary/40 px-3 py-2 sm:grid-cols-3">
+        <div className="flex items-center justify-between gap-2 text-[11.5px]">
+          <span className="text-muted-foreground">Enjaulado</span>
+          <span className="num font-semibold text-foreground/80">{cageDate ? fmtDate(cageDate) : "—"}</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-[11.5px]">
+          <span className="text-muted-foreground">Nacimiento</span>
+          <span className="num font-semibold text-foreground/80">{emergenceDate ? fmtDate(emergenceDate) : "—"}</span>
+        </div>
+        <div className="flex items-center justify-between gap-2 text-[11.5px]">
+          <span className="text-muted-foreground">Aceptación</span>
+          <span className="num font-semibold text-foreground/80">{acceptance == null ? "—" : `${acceptance}%`}</span>
+        </div>
+      </div>
+      <Field label="Notas">
+        <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} />
+      </Field>
+    </FormDialog>
+  );
+}

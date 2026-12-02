@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
@@ -28,10 +28,16 @@ const SECTIONS = [
       { href: "/lineas", label: "Líneas", icon: Hexagon },
       { href: "/reinas-madres", label: "Reinas madres", icon: Award },
       { href: "/seleccion", label: "Selección", icon: Trophy },
+      { href: "/cria", label: "Lotes de cría", icon: Layers },
+      { href: "/semen", label: "Banco de semen", icon: Droplet },
       { href: "/tareas", label: "Tareas", icon: ListChecks },
       { href: "/calendario", label: "Agenda", icon: CalendarClock },
       { href: "/informes", label: "Informes", icon: BarChart3 },
     ],
+  },
+  {
+    title: "Comercial",
+    items: [{ href: "/pedidos", label: "Pedidos", icon: ShoppingCart }],
   },
   {
     title: "Administración",

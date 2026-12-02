@@ -157,6 +157,30 @@ export const TREATMENT_STATUS_OPTIONS = Object.entries(TREATMENT_STATUS).map(([v
   label: item.label,
 }));
 
+export const BREEDING_BATCH_STATUS = {
+  en_cria: { label: "En cría", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  enjaulado: { label: "Enjaulado", className: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]" },
+  nacidas: { label: "Nacidas", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+  cerrado: { label: "Cerrado", className: "bg-secondary text-foreground/70" },
+};
+
+export const BREEDING_BATCH_STATUS_OPTIONS = Object.entries(BREEDING_BATCH_STATUS).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+export const QUEEN_ORDER_STATUS = {
+  pendiente: { label: "Pendiente", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  reservado: { label: "Reservado", className: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]" },
+  entregado: { label: "Entregado", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+  cancelado: { label: "Cancelado", className: "bg-[hsl(4_70%_95%)] text-[hsl(4_65%_40%)]" },
+};
+
+export const QUEEN_ORDER_STATUS_OPTIONS = Object.entries(QUEEN_ORDER_STATUS).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
 export function fmtDate(value) {
   if (!value) return "—";
   const date = new Date(value);

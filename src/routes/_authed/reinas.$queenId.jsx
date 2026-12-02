@@ -22,6 +22,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { LAYING, QUEEN_STATUS, RESULT, fmtDate } from "@/lib/labels";
+import { ageMonths, markingForQueen } from "@/lib/queenMarking";
 
 export const Route = createFileRoute("/_authed/reinas/$queenId")({
   head: () => ({ meta: [{ title: "Ficha de reina · Apiario" }] }),
@@ -85,6 +86,8 @@ function QueenDetailPage() {
       return page.items;
     },
   });
+
+  const marking = markingForQueen(queen);
 
   const remove = useMutation({
     mutationFn: () => base44.entities.Queen.delete(queenId),
@@ -159,6 +162,11 @@ function QueenDetailPage() {
             <DataItem label="Fecha de nacimiento" value={fmtDate(queen.emergenceDate)} />
             <DataItem label="Inicio de postura" value={fmtDate(queen.layingDate)} />
             <DataItem label="Estado" value={QUEEN_STATUS[queen.status]?.label} />
+            <DataItem label="Marcado" value={marking ? `${marking.label} (${marking.year})` : ""} />
+            <DataItem
+              label="Edad"
+              value={ageMonths(queen) == null ? "" : `${ageMonths(queen)} meses`}
+            />
           </div>
           {queen.notes && (
             <div className="mt-5 rounded-xl bg-secondary/60 p-3.5">

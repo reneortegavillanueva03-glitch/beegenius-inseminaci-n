@@ -1,0 +1,99 @@
+{
+  "type": "object",
+  "name": "BreedingBatch",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "C\u00f3digo del lote de cr\u00eda, por ejemplo APN-LC-01"
+    },
+    "graftDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de traslarve del lote"
+    },
+    "motherCode": {
+      "type": "string",
+      "description": "Reina madre de la que se tomaron las larvas"
+    },
+    "line": {
+      "type": "string",
+      "description": "L\u00ednea de cr\u00eda del lote"
+    },
+    "cells": {
+      "type": "number",
+      "description": "Celdas traslarvadas"
+    },
+    "acceptedCells": {
+      "type": "number",
+      "description": "Celdas aceptadas por las nodrizas"
+    },
+    "destination": {
+      "type": "string",
+      "description": "Destino del lote: n\u00facleos, banco, venta"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "en_cria",
+        "enjaulado",
+        "nacidas",
+        "cerrado"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "gray"
+      ],
+      "default": "en_cria"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "code",
+    "graftDate"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

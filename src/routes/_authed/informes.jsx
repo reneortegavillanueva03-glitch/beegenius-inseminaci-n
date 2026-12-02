@@ -6,6 +6,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import StatCard from "@/components/dashboard/StatCard";
 import ExportExcelButton from "@/components/informes/ExportExcelButton";
 import ExportPdfButton from "@/components/informes/ExportPdfButton";
+import LineRanking from "@/components/informes/LineRanking";
 import { Activity, CheckCircle2, Crown, Syringe } from "lucide-react";
 
 export const Route = createFileRoute("/_authed/informes")({
@@ -113,6 +114,8 @@ function ReportsPage() {
           </div>
         </div>
       </div>
+
+      <LineRanking />
     </>
   );
 }

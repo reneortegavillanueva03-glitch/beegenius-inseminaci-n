@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { QUEEN_STATUS, QUEEN_STATUS_OPTIONS, DRONE_TYPE, fmtDate } from "@/lib/labels";
+import { markingForQueen, needsReplacement } from "@/lib/queenMarking";
 
 export const Route = createFileRoute("/_authed/reinas/")({
   head: () => ({ meta: [{ title: "Reinas · Apiario" }] }),
@@ -137,10 +138,10 @@ function QueensPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[680px] text-left">
+            <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Código", "Línea", "Estado", "Traslarve", "Enjaulado", "Apiario", "Nacimiento", "Postura", ""].map((head, index) => (
+                  {["Código", "Línea", "Estado", "Marcado", "Traslarve", "Enjaulado", "Apiario", "Nacimiento", "Postura", ""].map((head, index) => (
                     <th
                       key={head || `col-${index}`}
                       className="px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
@@ -166,6 +167,21 @@ function QueensPage() {
                     <td className="px-5 py-3">
                       <StatusBadge value={queen.status} map={QUEEN_STATUS} />
                     </td>
+                    <td className="px-5 py-3">
+                      {markingForQueen(queen) ? (
+                        <div>
+                          <span className="inline-flex items-center gap-1.5 text-[11.5px] text-foreground/80">
+                            <span className={`h-2.5 w-2.5 rounded-full ${markingForQueen(queen).dot}`} />
+                            {markingForQueen(queen).label} {markingForQueen(queen).year}
+                          </span>
+                          {needsReplacement(queen) && (
+                            <p className="mt-0.5 text-[10.5px] font-semibold text-destructive">Reemplazo recomendado</p>
+                          )}
+                        </div>
+                      ) : (
+                        <span className="text-[12px] text-muted-foreground">—</span>
+                      )}
+                    </td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(queen.graftDate)}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(queen.cageDate)}</td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{queen.apiary || "—"}</td>
@@ -181,6 +197,16 @@ function QueensPage() {
                             { label: "Línea", value: queen.line },
                             { label: "Tipo", value: DRONE_TYPE[queen.type]?.label },
                             { label: "Estado", value: QUEEN_STATUS[queen.status]?.label ?? queen.status },
+                            {
+                              label: "Marcado",
+                              value: markingForQueen(queen)
+                                ? `${markingForQueen(queen).label} (${markingForQueen(queen).year})`
+                                : "",
+                            },
+                            {
+                              label: "Reemplazo",
+                              value: needsReplacement(queen) ? "Recomendado: más de 2 temporadas" : "",
+                            },
                             { label: "Apiario", value: queen.apiary },
                             { label: "Reina madre", value: queen.motherCode },
                             { label: "Núcleo", value: queen.nucCode },
