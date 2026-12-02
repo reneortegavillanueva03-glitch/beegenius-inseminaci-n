@@ -52,24 +52,24 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const { data: places = [] } = useQuery({
-    queryKey: ["places"],
+  const { data: apiaries = [] } = useQuery({
+    queryKey: ["apiaries"],
     queryFn: async () => {
-      const page = await base44.entities.Place.list({ sort: "name", limit: 300 });
+      const page = await base44.entities.Apiary.list({ sort: "name", limit: 200 });
       return page.items;
     },
   });
 
-  const placeOptions = useMemo(() => {
-    const options = places.map((place) => ({
-      value: place.name,
-      label: place.code ? `${place.code} · ${place.name}` : place.name,
+  const apiaryOptions = useMemo(() => {
+    const options = apiaries.map((apiary) => ({
+      value: apiary.name,
+      label: apiary.code ? `${apiary.code} · ${apiary.name}` : apiary.name,
     }));
     if (form.location && !options.some((option) => option.value === form.location)) {
       options.unshift({ value: form.location, label: form.location });
     }
     return options;
-  }, [places, form.location]);
+  }, [apiaries, form.location]);
 
   const { data: assignments = [], refetch: refetchAssignments } = useQuery({
     queryKey: ["queen-assignments"],
@@ -229,11 +229,11 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
         <Field label="Ubicación">
           <Select value={form.location || "none"} onValueChange={(v) => set("location", v === "none" ? "" : v)}>
             <SelectTrigger>
-              <SelectValue placeholder="Selecciona un lugar" />
+              <SelectValue placeholder="Selecciona un apiario" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Sin lugar</SelectItem>
-              {placeOptions.map((option) => (
+              <SelectItem value="none">Sin apiario</SelectItem>
+              {apiaryOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
