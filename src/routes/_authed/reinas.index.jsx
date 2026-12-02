@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { QUEEN_STATUS, QUEEN_STATUS_OPTIONS, DRONE_TYPE, fmtDate } from "@/lib/labels";
 import { markingForQueen, needsReplacement } from "@/lib/queenMarking";
 import useApiaryFilter from "@/hooks/useApiaryFilter";
+import { setApiaryFilter } from "@/lib/apiaryFilter";
 
 export const Route = createFileRoute("/_authed/reinas/")({
   head: () => ({ meta: [{ title: "Reinas · Apiario" }] }),
@@ -80,7 +81,15 @@ function QueensPage() {
     setDialogOpen(true);
   };
 
-  const visible = apiaryFilter ? queens.filter((queen) => queen.apiary === apiaryFilter) : queens;
+  // El filtro global guarda el nombre del apiario y la reina guarda su código: se comparan ambos
+  const filterApiary = apiaries.find((item) => item.name === apiaryFilter || item.code === apiaryFilter);
+  const filterValues = apiaryFilter
+    ? [apiaryFilter, filterApiary?.name, filterApiary?.code].filter(Boolean)
+    : [];
+  const visible = filterValues.length
+    ? queens.filter((queen) => filterValues.includes((queen.apiary ?? "").trim()))
+    : queens;
+  const hiddenByFilter = filterValues.length > 0 && queens.length > 0 && visible.length === 0;
 
   return (
     <>
@@ -132,13 +141,23 @@ function QueensPage() {
         ) : visible.length === 0 ? (
           <EmptyState
             icon={Crown}
-            title="Todavía no hay reinas registradas"
-            description="Empieza registrando las reinas vírgenes que entrarán al programa de inseminación."
+            title={hiddenByFilter ? "Sin reinas en el apiario seleccionado" : "Todavía no hay reinas registradas"}
+            description={
+              hiddenByFilter
+                ? `Tienes ${queens.length} reinas registradas, pero ninguna en ${apiaryFilter}. Cambia el filtro de la cabecera para verlas todas.`
+                : "Empieza registrando las reinas vírgenes que entrarán al programa de inseminación."
+            }
             action={
-              <Button onClick={openNew}>
-                <Plus className="mr-1.5 h-4 w-4" />
-                Nueva reina
-              </Button>
+              hiddenByFilter ? (
+                <Button variant="outline" onClick={() => setApiaryFilter("")}>
+                  Ver todos los apiarios
+                </Button>
+              ) : (
+                <Button onClick={openNew}>
+                  <Plus className="mr-1.5 h-4 w-4" />
+                  Nueva reina
+                </Button>
+              )
             }
           />
         ) : (
