@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Crown, Pencil, Plus } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Crown, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import MotherQueenFormDialog from "@/components/madres/MotherQueenFormDialog";
 import { Button } from "@/components/ui/button";
 import { MOTHER_QUEEN_STATUS } from "@/lib/labels";
@@ -18,6 +20,8 @@ export const Route = createFileRoute("/_authed/reinas-madres")({
 function MotherQueensPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const queryClient = useQueryClient();
 
   const { data: mothers = [], isLoading } = useQuery({
     queryKey: ["mother-queens"],
@@ -25,6 +29,16 @@ function MotherQueensPage() {
       const page = await base44.entities.MotherQueen.list({ sort: "code", limit: 300 });
       return page.items;
     },
+  });
+
+  const remove = useMutation({
+    mutationFn: (id) => base44.entities.MotherQueen.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["mother-queens"] });
+      toast.success("Reina madre eliminada");
+      setDeleting(null);
+    },
+    onError: () => toast.error("No se pudo eliminar la reina madre"),
   });
 
   const openNew = () => {
@@ -80,9 +94,19 @@ function MotherQueensPage() {
                   <p className="num font-heading text-[20px] font-extrabold tracking-tight">{mother.code}</p>
                   <p className="mt-0.5 text-[13px] font-medium text-foreground/80">{mother.line || "Sin línea"}</p>
                 </div>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(mother)}>
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(mother)}>
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground"
+                    onClick={() => setDeleting(mother)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -101,6 +125,15 @@ function MotherQueensPage() {
           ))}
         </div>
       )}
+
+      <DeleteConfirmDialog
+        open={!!deleting}
+        onOpenChange={(value) => !value && setDeleting(null)}
+        title={`¿Eliminar la reina madre ${deleting?.code ?? ""}?`}
+        description="Se eliminará la reina madre del programa de cría. Las reinas que la tienen como madre no cambian."
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate(deleting.id)}
+      />
 
       <MotherQueenFormDialog open={dialogOpen} onOpenChange={setDialogOpen} mother={editing} />
     </>
