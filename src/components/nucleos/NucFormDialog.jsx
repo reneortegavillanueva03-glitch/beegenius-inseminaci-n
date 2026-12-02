@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { NUC_STATUS_OPTIONS, NUC_TYPE_OPTIONS } from "@/lib/labels";
 import { assignmentMessage, queenAssignment } from "@/lib/queenAssignment";
 import { evaluateQueenAssignment } from "@/lib/assignmentRules";
+import { logAudit } from "@/lib/audit";
 
 const EMPTY = {
   number: "",
@@ -176,8 +177,20 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
   }, [form.queenCode]);
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      nuc ? base44.entities.MatingNuc.update(nuc.id, payload) : base44.entities.MatingNuc.create(payload),
+    mutationFn: async (payload) => {
+      const record = nuc
+        ? await base44.entities.MatingNuc.update(nuc.id, payload)
+        : await base44.entities.MatingNuc.create(payload);
+      await logAudit({
+        module: "Núcleos",
+        recordCode: payload.number,
+        action: nuc ? "actualizado" : "creado",
+        detail: payload.queenCode
+          ? `Reina ${payload.queenCode}${changed && currentQueenCode ? ` · reemplaza a ${currentQueenCode}` : ""}`
+          : "Sin reina asignada",
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["nucs"] });
       queryClient.invalidateQueries({ queryKey: ["queen-assignments"] });

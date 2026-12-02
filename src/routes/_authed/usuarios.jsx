@@ -15,6 +15,7 @@ import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
+import { TEAM_ROLE } from "@/lib/labels";
 
 export const Route = createFileRoute("/_authed/usuarios")({
   head: () => ({ meta: [{ title: "Usuarios · Apiario" }] }),
@@ -122,6 +123,11 @@ function UsersPage() {
               <Badge variant="secondary" className="shrink-0 text-[10.5px] uppercase tracking-wide">
                 {item.role === "admin" ? "Administrador" : "Usuario"}
               </Badge>
+              {item.puesto && (
+                <Badge variant="secondary" className="shrink-0 text-[10.5px]">
+                  {TEAM_ROLE[item.puesto]?.label ?? item.puesto}
+                </Badge>
+              )}
               {item.isLocal && (
                 <Badge variant="outline" className="shrink-0 text-[10.5px] uppercase tracking-wide text-muted-foreground">
                   Sin acceso
@@ -135,6 +141,7 @@ function UsersPage() {
                     { label: "Nombre", value: userLabel(item) },
                     { label: "Correo", value: item.email },
                     { label: "Rol", value: item.role === "admin" ? "Administrador" : "Usuario" },
+                    { label: "Puesto", value: TEAM_ROLE[item.puesto]?.label },
                     { label: "Acceso", value: item.isLocal ? "Sin acceso" : "Con acceso" },
                     { label: "Notas", value: item.notes },
                   ]}

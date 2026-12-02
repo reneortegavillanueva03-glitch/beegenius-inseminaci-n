@@ -181,6 +181,18 @@ export const QUEEN_ORDER_STATUS_OPTIONS = Object.entries(QUEEN_ORDER_STATUS).map
   label: item.label,
 }));
 
+export const TEAM_ROLE = {
+  tecnico: { label: "Técnico de inseminación", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  laboratorio: { label: "Laboratorio", className: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]" },
+  campo: { label: "Campo", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+  comercial: { label: "Comercial", className: "bg-[hsl(270_35%_94%)] text-[hsl(270_35%_38%)]" },
+};
+
+export const TEAM_ROLE_OPTIONS = Object.entries(TEAM_ROLE).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
 export function fmtDate(value) {
   if (!value) return "—";
   const date = new Date(value);

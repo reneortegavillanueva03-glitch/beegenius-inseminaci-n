@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { HIVE_STATUS_OPTIONS } from "@/lib/labels";
 import { assignmentMessage, queenAssignment } from "@/lib/queenAssignment";
 import { evaluateQueenAssignment } from "@/lib/assignmentRules";
+import { logAudit } from "@/lib/audit";
 
 const EMPTY = {
   code: "",
@@ -174,8 +175,20 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
   }, [form.queenCode]);
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      hive ? base44.entities.Hive.update(hive.id, payload) : base44.entities.Hive.create(payload),
+    mutationFn: async (payload) => {
+      const record = hive
+        ? await base44.entities.Hive.update(hive.id, payload)
+        : await base44.entities.Hive.create(payload);
+      await logAudit({
+        module: "Colmenas",
+        recordCode: payload.code,
+        action: hive ? "actualizado" : "creado",
+        detail: payload.queenCode
+          ? `Reina ${payload.queenCode}${changed && currentQueenCode ? ` · reemplaza a ${currentQueenCode}` : ""}`
+          : "Sin reina asignada",
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["hives"] });
       queryClient.invalidateQueries({ queryKey: ["queen-assignments"] });

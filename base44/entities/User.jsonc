@@ -7,6 +7,22 @@
         "admin",
         "user"
       ]
+    },
+    "puesto": {
+      "type": "string",
+      "description": "Funci\u00f3n de la persona dentro del apiario",
+      "enum": [
+        "tecnico",
+        "laboratorio",
+        "campo",
+        "comercial"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green",
+        "purple"
+      ]
     }
   },
   "required": [
