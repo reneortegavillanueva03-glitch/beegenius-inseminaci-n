@@ -100,26 +100,74 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
   const changed = form.queenCode !== currentQueenCode;
 
   // Reina anterior: la instalada hoy y la que quedó guardada en el historial
-  const previousQueens = useMemo(() => {
-    const codes = [currentQueenCode, hive?.previousQueenCode ?? ""].filter(Boolean);
-    return codes.map((code) => queens.find((queen) => queen.code === code)).filter(Boolean);
-  }, [currentQueenCode, hive?.previousQueenCode, queens]);
+  const storedPreviousCode = hive?.previousQueenCode ?? "";
+  const previousQueenCodeLabel = currentQueenCode || storedPreviousCode;
 
-  const evaluate = (queen) =>
-    evaluateQueenAssignment({
+  const previousQueens = useMemo(() => {
+    const codes = [currentQueenCode, storedPreviousCode].filter(Boolean);
+    return codes.map((code) => {
+      const found = queens.find((queen) => queen.code === code);
+      return { code, line: found?.line ?? "", motherCode: found?.motherCode ?? "" };
+    });
+  }, [currentQueenCode, storedPreviousCode, queens]);
+
+  const evaluate = (queen) => {
+    if (queen.code === currentQueenCode) return null;
+    return evaluateQueenAssignment({
       queen,
       previousQueens,
       assignedElsewhere: assignedElsewhere.has(queen.code),
     });
+  };
 
   const selectedQueen = queens.find((queen) => queen.code === form.queenCode);
   const evaluation = changed && selectedQueen ? evaluate(selectedQueen) : null;
   const blocked = evaluation?.level === "blocked";
   const pendingWarning = evaluation?.level === "warning" && !warningAccepted;
 
-  const queenOptions = queens.filter(
-    (queen) => queen.code === form.queenCode || evaluate(queen)?.level !== "blocked"
-  );
+  // Todas las reinas visibles: rojo bloqueada, amarillo advertencia, verde apta
+  const queenOptions = queens.map((queen) => {
+    const result = evaluate(queen);
+    const base = [queen.code, queen.line].filter(Boolean).join(" · ");
+    const className =
+      result?.level === "blocked"
+        ? "text-destructive font-semibold"
+        : result?.level === "warning"
+          ? "text-[hsl(32_70%_28%)] font-semibold"
+          : "text-[hsl(150_45%_26%)] font-semibold";
+    return {
+      value: queen.code,
+      label: result ? `${base} — ${result.tag}` : base,
+      className: result ? className : "",
+      disabled: result?.level === "blocked",
+    };
+  });
+
+  const newQueenMother = (selectedQueen?.motherCode ?? "").trim();
+  const isDaughter =
+    !!newQueenMother &&
+    !!previousQueenCodeLabel &&
+    newQueenMother.toLowerCase() === previousQueenCodeLabel.toLowerCase();
+  const resultLabel =
+    evaluation?.level === "blocked"
+      ? "BLOQUEADO"
+      : evaluation?.level === "warning"
+        ? "ADVERTENCIA"
+        : evaluation?.level === "ok"
+          ? "APTO"
+          : "—";
+  const resultClass =
+    evaluation?.level === "blocked"
+      ? "text-destructive"
+      : evaluation?.level === "warning"
+        ? "text-[hsl(32_70%_28%)]"
+        : "text-[hsl(155_45%_24%)]";
+  const assignmentDetails = [
+    { label: "Reina anterior", value: previousQueenCodeLabel },
+    { label: "Madre de la reina nueva", value: newQueenMother },
+    { label: "¿Es su hija?", value: isDaughter ? "SÍ" : "NO" },
+    { label: "Resultado", value: resultLabel, className: resultClass },
+  ];
 
   useEffect(() => {
     setWarningAccepted(false);
@@ -207,21 +255,35 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Reina instalada">
+        <Field label="Reina instalada" className="sm:col-span-2">
           <Select value={form.queenCode || "none"} onValueChange={(v) => set("queenCode", v === "none" ? "" : v)}>
             <SelectTrigger>
               <SelectValue placeholder="Sin reina" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Sin reina</SelectItem>
-              {queenOptions.map((queen) => (
-                <SelectItem key={queen.id} value={queen.code}>
-                  {queen.code}
-                  {queen.line ? ` · ${queen.line}` : ""}
+              {queenOptions.map((option) => (
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  className={option.className}
+                  disabled={option.disabled}
+                >
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          <div className="mt-2 grid gap-x-4 gap-y-1 rounded-lg border bg-secondary/40 px-3 py-2 sm:grid-cols-2">
+            {assignmentDetails.map((item) => (
+              <div key={item.label} className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="text-muted-foreground">{item.label}</span>
+                <span className={`num font-semibold ${item.className ?? "text-foreground/80"}`}>
+                  {item.value || "—"}
+                </span>
+              </div>
+            ))}
+          </div>
         </Field>
         <Field label="Línea">
           <Select value={form.line || "none"} onValueChange={(v) => set("line", v === "none" ? "" : v)}>
