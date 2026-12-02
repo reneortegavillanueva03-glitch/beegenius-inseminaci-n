@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, ChevronDown, LogOut, CalendarDays } from "lucide-react";
+import { Menu, ChevronDown, LogOut, CalendarDays, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import TaskAlerts from "@/components/layout/TaskAlerts";
 import {
@@ -11,7 +11,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-export default function Topbar({ onMenu }) {
+export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
   const { user, logout } = useAuth();
   const [today, setToday] = useState("");
 
@@ -32,10 +32,18 @@ export default function Topbar({ onMenu }) {
       <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-10">
         <button
           onClick={onMenu}
-          className="rounded-lg p-2 text-foreground/70 hover:bg-secondary"
+          className="rounded-lg p-2 text-foreground/70 hover:bg-secondary md:hidden"
           aria-label="Abrir menú"
         >
           <Menu className="h-5 w-5" />
+        </button>
+        <button
+          onClick={onToggleSidebar}
+          className="hidden rounded-lg p-2 text-foreground/70 hover:bg-secondary md:inline-flex"
+          aria-label={collapsed ? "Expandir menú" : "Minimizar menú a iconos"}
+          title={collapsed ? "Expandir menú" : "Minimizar menú a iconos"}
+        >
+          {collapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
         </button>
 
         <div className="hidden items-center gap-2 text-[12.5px] text-muted-foreground sm:flex">

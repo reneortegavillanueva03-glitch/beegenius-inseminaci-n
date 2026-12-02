@@ -1,4 +1,3 @@
-import { useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -39,9 +38,7 @@ const SECTIONS = [
   },
 ];
 
-export default function Sidebar({ open, onOpen, onClose }) {
-  const [hoverOpened, setHoverOpened] = useState(false);
-  const hoverTimer = useRef(null);
+export default function Sidebar({ open, onClose, collapsed = false }) {
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const { data: settings } = useAppSettings();
@@ -50,61 +47,38 @@ export default function Sidebar({ open, onOpen, onClose }) {
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
-  // El menú aparece al pasar el mouse por el borde izquierdo y se oculta al retirarlo
-  const openOnHover = () => {
-    clearTimeout(hoverTimer.current);
-    if (open) return;
-    setHoverOpened(true);
-    onOpen();
-  };
-
-  const closeOnHover = () => {
-    clearTimeout(hoverTimer.current);
-    hoverTimer.current = setTimeout(() => {
-      setHoverOpened(false);
-      onClose();
-    }, 200);
-  };
-
   return (
     <>
-      {!open && (
-        <div aria-hidden="true" className="fixed inset-y-0 left-0 z-40 w-4" onMouseOver={openOnHover} />
-      )}
-      {open && !hoverOpened && <div className="fixed inset-0 z-40 bg-black/40" onClick={onClose} />}
+      {/* En pantallas pequeñas el menú es un cajón que se abre con el botón de menú */}
+      {open && <div className="fixed inset-0 z-40 bg-black/40 md:hidden" onClick={onClose} />}
       <aside
-        onMouseEnter={openOnHover}
-        onMouseLeave={closeOnHover}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-transform duration-300",
-          open ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-[transform,width] duration-300 md:translate-x-0",
+          open ? "translate-x-0" : "-translate-x-full",
+          collapsed ? "md:w-[76px]" : "md:w-[264px]"
         )}
       >
-        <div className="flex items-center justify-between px-5 py-5">
-          <div className="flex items-center gap-3">
-            {settings?.logoUrl ? (
-              <Image
-                src={settings.logoUrl}
-                alt={appName}
-                className="h-10 w-10 shrink-0 rounded-xl object-cover"
-                fittingType="fill"
-              />
-            ) : (
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--honey))] text-[#2b2113]">
-                <Hexagon className="h-5 w-5" strokeWidth={2.6} />
-              </div>
-            )}
-            <div className="min-w-0">
-              <p className="truncate font-heading text-[15px] font-extrabold tracking-tight text-white">{appName}</p>
-              <p className="truncate text-[11px] text-sidebar-foreground/70">{tagline}</p>
+        <div className={cn("flex items-center gap-3 px-5 py-5", collapsed && "md:justify-center md:px-2")}>
+          {settings?.logoUrl ? (
+            <Image
+              src={settings.logoUrl}
+              alt={appName}
+              className="h-10 w-10 shrink-0 rounded-xl object-cover"
+              fittingType="fill"
+            />
+          ) : (
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--honey))] text-[#2b2113]">
+              <Hexagon className="h-5 w-5" strokeWidth={2.6} />
             </div>
+          )}
+          <div className={cn("min-w-0 flex-1", collapsed && "md:hidden")}>
+            <p className="truncate font-heading text-[15px] font-extrabold tracking-tight text-white">{appName}</p>
+            <p className="truncate text-[11px] text-sidebar-foreground/70">{tagline}</p>
           </div>
           <button
-            onClick={() => {
-              setHoverOpened(false);
-              onClose();
-            }}
-            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10"
+            onClick={onClose}
+            aria-label="Cerrar menú"
+            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 md:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -113,7 +87,12 @@ export default function Sidebar({ open, onOpen, onClose }) {
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-4">
           {SECTIONS.map((section) => (
             <div key={section.title} className="mb-6">
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50">
+              <p
+                className={cn(
+                  "px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-foreground/50",
+                  collapsed && "md:hidden"
+                )}
+              >
                 {section.title}
               </p>
               <div className="space-y-1">
@@ -124,12 +103,11 @@ export default function Sidebar({ open, onOpen, onClose }) {
                     <Link
                       key={item.href}
                       to={item.href}
-                      onClick={() => {
-                        setHoverOpened(false);
-                        onClose();
-                      }}
+                      onClick={onClose}
+                      title={item.label}
                       className={cn(
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-200 ease-out",
+                        collapsed && "md:justify-center md:px-0",
                         active
                           ? "bg-white/10 text-white"
                           : "text-sidebar-foreground/85 hover:translate-x-1 hover:bg-white/10 hover:text-white"
@@ -145,13 +123,13 @@ export default function Sidebar({ open, onOpen, onClose }) {
                       />
                       <Icon
                         className={cn(
-                          "h-[17px] w-[17px] transition-all duration-200 ease-out",
+                          "h-[17px] w-[17px] shrink-0 transition-all duration-200 ease-out",
                           active
                             ? "text-[hsl(var(--honey))]"
                             : "opacity-80 group-hover:scale-110 group-hover:text-[hsl(var(--honey))] group-hover:opacity-100"
                         )}
                       />
-                      {item.label}
+                      <span className={cn("truncate", collapsed && "md:hidden")}>{item.label}</span>
                     </Link>
                   );
                 })}
@@ -161,11 +139,11 @@ export default function Sidebar({ open, onOpen, onClose }) {
         </nav>
 
         <div className="border-t border-sidebar-border p-3">
-          <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+          <div className={cn("flex items-center gap-3 rounded-xl px-2 py-2", collapsed && "md:flex-col md:gap-1 md:px-0")}>
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white">
               {(user?.full_name || user?.email || "A").slice(0, 1).toUpperCase()}
             </div>
-            <div className="min-w-0 flex-1">
+            <div className={cn("min-w-0 flex-1", collapsed && "md:hidden")}>
               <p className="truncate text-[13px] font-medium text-white">{user?.full_name || "Apicultor"}</p>
               <p className="truncate text-[11px] text-sidebar-foreground/60">{user?.email}</p>
             </div>
