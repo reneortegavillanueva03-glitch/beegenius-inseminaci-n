@@ -22,7 +22,6 @@ const EMPTY = {
   queenId: "",
   date: today(),
   droneLine: "",
-  droneOrigin: "",
   droneCount: "",
   semenVolume: "",
   co2Minutes: "",
@@ -43,7 +42,6 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             queenId: insemination.queenId ?? "",
             date: insemination.date ?? "",
             droneLine: insemination.droneLine ?? "",
-            droneOrigin: insemination.droneOrigin ?? "",
             droneCount: insemination.droneCount ?? "",
             semenVolume: insemination.semenVolume ?? "",
             co2Minutes: insemination.co2Minutes ?? "",
@@ -81,14 +79,6 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     },
   });
 
-  const motherOptions = mothers.map((mother) => ({
-    value: mother.code,
-    label: mother.line ? `${mother.code} · ${mother.line}` : mother.code,
-  }));
-  if (form.droneOrigin && !motherOptions.some((option) => option.value === form.droneOrigin)) {
-    motherOptions.unshift({ value: form.droneOrigin, label: form.droneOrigin });
-  }
-
   const { data: users = [] } = useAppUsers();
   const technicianOptions = users.map((user) => ({ value: userLabel(user), label: userLabel(user) }));
   if (form.technician && !technicianOptions.some((option) => option.value === form.technician)) {
@@ -100,7 +90,6 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     queen: selectedQueen,
     mothers,
     droneLine: form.droneLine,
-    droneOrigin: form.droneOrigin,
   });
 
   const exportPdf = async () => {
@@ -156,7 +145,6 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       queenCode: queen.code,
       line: queen.line ?? "",
       droneLine: form.droneLine,
-      droneOrigin: form.droneOrigin,
       droneCount: form.droneCount ? Number(form.droneCount) : undefined,
       semenVolume: form.semenVolume ? Number(form.semenVolume) : undefined,
       co2Minutes: form.co2Minutes ? Number(form.co2Minutes) : undefined,
@@ -203,21 +191,6 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             <SelectContent>
               <SelectItem value="none">Sin línea</SelectItem>
               {lineOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field label="Origen de zánganos">
-          <Select value={form.droneOrigin || "none"} onValueChange={(v) => set("droneOrigin", v === "none" ? "" : v)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Selecciona reina madre" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sin origen</SelectItem>
-              {motherOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
                   {option.label}
                 </SelectItem>
@@ -290,7 +263,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       </Button>
       {consanguinity && (
         <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
-          No se puede inseminar por consanguinidad: {consanguinity}. Cambia la línea de zánganos o su origen.
+          No se puede inseminar por consanguinidad: {consanguinity}. Cambia la línea de zánganos.
         </p>
       )}
       <Field label="Notas">
