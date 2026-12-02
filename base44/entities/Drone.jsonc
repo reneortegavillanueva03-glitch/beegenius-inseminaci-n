@@ -10,6 +10,10 @@
       "type": "string",
       "description": "L\u00ednea de cr\u00eda de los z\u00e1nganos"
     },
+    "motherCode": {
+      "type": "string",
+      "description": "Reina madre de los z\u00e1nganos: reina de la que nacieron estos z\u00e1nganos"
+    },
     "colony": {
       "type": "string",
       "description": "Colmena de origen"
@@ -43,7 +47,8 @@
     }
   },
   "required": [
-    "code"
+    "code",
+    "motherCode"
   ],
   "rls": {
     "read": {

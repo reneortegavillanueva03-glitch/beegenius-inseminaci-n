@@ -39,6 +39,8 @@ function HivesPage() {
     },
   });
 
+  const queenByCode = new Map(queens.map((queen) => [queen.code, queen]));
+
   const { data: lines = [] } = useQuery({
     queryKey: ["lines"],
     queryFn: async () => {
@@ -142,6 +144,18 @@ function HivesPage() {
                 <span className="text-muted-foreground">Reina</span>
                 <span className="num font-medium text-foreground">{hive.queenCode || "Sin asignar"}</span>
               </div>
+              {hive.queenCode && (
+                <>
+                  <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+                    <span className="text-muted-foreground">Línea de la reina</span>
+                    <span className="text-foreground/80">{queenByCode.get(hive.queenCode)?.line || "—"}</span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+                    <span className="text-muted-foreground">Reina madre</span>
+                    <span className="num text-foreground/80">{queenByCode.get(hive.queenCode)?.motherCode || "—"}</span>
+                  </div>
+                </>
+              )}
               <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
                 <span className="flex items-center gap-1 text-muted-foreground">
                   <Droplets className="h-3 w-3" />

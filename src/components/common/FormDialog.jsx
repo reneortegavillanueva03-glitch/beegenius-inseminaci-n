@@ -9,6 +9,7 @@ export default function FormDialog({
   onSubmit,
   submitting,
   submitLabel = "Guardar",
+  submitDisabled = false,
   children,
 }) {
   return (
@@ -24,7 +25,7 @@ export default function FormDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancelar
             </Button>
-            <Button type="submit" disabled={submitting}>
+            <Button type="submit" disabled={submitting || submitDisabled}>
               {submitting ? "Guardando…" : submitLabel}
             </Button>
           </DialogFooter>

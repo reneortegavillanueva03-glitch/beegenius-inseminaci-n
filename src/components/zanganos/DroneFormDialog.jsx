@@ -1,10 +1,18 @@
 import { useEffect, useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { DRONE_STATUS_OPTIONS } from "@/lib/labels";
@@ -13,6 +21,7 @@ import { isDroneViable } from "@/lib/droneViability";
 const EMPTY = {
   code: "",
   line: "",
+  motherCode: "",
   colony: "",
   emergenceDate: "",
   status: "disponible",
@@ -33,12 +42,29 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
   const [form, setForm] = useState(EMPTY);
   const queryClient = useQueryClient();
 
+  const { data: queens = [] } = useQuery({
+    queryKey: ["queens", "all", ""],
+    queryFn: async () => {
+      const page = await base44.entities.Queen.filter({}, { sort: "-created_date", limit: 200 });
+      return page.items;
+    },
+  });
+
+  const { data: mothers = [] } = useQuery({
+    queryKey: ["mother-queens"],
+    queryFn: async () => {
+      const page = await base44.entities.MotherQueen.list({ sort: "code", limit: 200 });
+      return page.items;
+    },
+  });
+
   useEffect(() => {
     if (!open) return;
     if (drone) {
       setForm({
         code: drone.code ?? "",
         line: drone.line ?? "",
+        motherCode: drone.motherCode ?? "",
         colony: drone.colony ?? "",
         emergenceDate: drone.emergenceDate ?? "",
         status: drone.status ?? "disponible",
@@ -64,6 +90,11 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
+  const knownMother =
+    !form.motherCode ||
+    queens.some((queen) => queen.code === form.motherCode) ||
+    mothers.some((mother) => mother.code === form.motherCode);
+
   const mutation = useMutation({
     mutationFn: (payload) =>
       drone ? base44.entities.Drone.update(drone.id, payload) : base44.entities.Drone.create(payload),
@@ -81,6 +112,10 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       toast.error("El código del zángano es obligatorio");
       return;
     }
+    if (!form.motherCode) {
+      toast.error("Selecciona la reina madre de los zánganos");
+      return;
+    }
     mutation.mutate({ ...form, code: form.code.trim(), viable: isDroneViable(form.emergenceDate) });
   };
 
@@ -89,7 +124,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       open={open}
       onOpenChange={onOpenChange}
       title={drone ? "Editar zángano" : "Nuevo zángano"}
-      description="Zánganos de línea paterna: colmena de origen, nacimiento y estado de colecta."
+      description="Zánganos de línea paterna: reina madre, colmena de origen, nacimiento y estado de colecta."
       onSubmit={submit}
       submitting={mutation.isPending}
     >
@@ -109,6 +144,39 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
                   {line.code ? `${line.code} · ${line.name}` : line.name}
                 </SelectItem>
               ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Reina madre de los zánganos *" className="sm:col-span-2">
+          <Select value={form.motherCode || "none"} onValueChange={(v) => set("motherCode", v === "none" ? "" : v)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona la reina de la que nacieron" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin definir</SelectItem>
+              {!knownMother && <SelectItem value={form.motherCode}>{form.motherCode}</SelectItem>}
+              {queens.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>Reinas</SelectLabel>
+                  {queens.map((queen) => (
+                    <SelectItem key={queen.id} value={queen.code}>
+                      {queen.code}
+                      {queen.line ? ` · ${queen.line}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
+              {mothers.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>Reinas madres</SelectLabel>
+                  {mothers.map((mother) => (
+                    <SelectItem key={mother.id} value={mother.code}>
+                      {mother.code}
+                      {mother.line ? ` · ${mother.line}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
             </SelectContent>
           </Select>
         </Field>

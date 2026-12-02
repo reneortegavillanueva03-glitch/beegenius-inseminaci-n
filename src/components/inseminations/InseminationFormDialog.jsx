@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { Button } from "@/components/ui/button";
-import { findConsanguinity } from "@/lib/consanguinity";
+import { evaluateCrossing } from "@/lib/inseminationCrossing";
 import { exportInseminationPdf } from "@/lib/inseminationPdf";
 import { RESULT_OPTIONS } from "@/lib/labels";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
@@ -21,7 +21,7 @@ function today() {
 const EMPTY = {
   queenId: "",
   date: today(),
-  droneLine: "",
+  droneCode: "",
   droneCount: "",
   semenVolume: "",
   co2Minutes: "",
@@ -32,16 +32,18 @@ const EMPTY = {
 
 export default function InseminationFormDialog({ open, onOpenChange, queens = [], insemination }) {
   const [form, setForm] = useState(EMPTY);
+  const [warningAccepted, setWarningAccepted] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (!open) return;
+    setWarningAccepted(false);
     setForm(
       insemination
         ? {
             queenId: insemination.queenId ?? "",
             date: insemination.date ?? "",
-            droneLine: insemination.droneLine ?? "",
+            droneCode: insemination.droneCode ?? "",
             droneCount: insemination.droneCount ?? "",
             semenVolume: insemination.semenVolume ?? "",
             co2Minutes: insemination.co2Minutes ?? "",
@@ -55,26 +57,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
-  const { data: lines = [] } = useQuery({
-    queryKey: ["lines"],
+  const { data: drones = [] } = useQuery({
+    queryKey: ["drones"],
     queryFn: async () => {
-      const page = await base44.entities.BreedingLine.list({ sort: "name", limit: 100 });
-      return page.items;
-    },
-  });
-
-  const lineOptions = lines.map((line) => ({
-    value: line.code || line.name,
-    label: line.code ? `${line.code} · ${line.name}` : line.name,
-  }));
-  if (form.droneLine && !lineOptions.some((option) => option.value === form.droneLine)) {
-    lineOptions.unshift({ value: form.droneLine, label: form.droneLine });
-  }
-
-  const { data: mothers = [] } = useQuery({
-    queryKey: ["mother-queens"],
-    queryFn: async () => {
-      const page = await base44.entities.MotherQueen.list({ sort: "code", limit: 100 });
+      const page = await base44.entities.Drone.list({ sort: "code", limit: 300 });
       return page.items;
     },
   });
@@ -86,11 +72,33 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
   }
 
   const selectedQueen = queens.find((item) => item.id === form.queenId);
-  const consanguinity = findConsanguinity({
-    queen: selectedQueen,
-    mothers,
-    droneLine: form.droneLine,
-  });
+  const selectedDrone = drones.find((item) => item.code === form.droneCode);
+  const crossing = evaluateCrossing({ queen: selectedQueen, drone: selectedDrone });
+
+  // Oculta los lotes bloqueados (misma madre, hijos propios o misma colmena de origen)
+  const droneOptions = drones
+    .filter((drone) => {
+      if (drone.code === form.droneCode) return true;
+      return evaluateCrossing({ queen: selectedQueen, drone })?.level !== "blocked";
+    })
+    .map((drone) => {
+      const result = evaluateCrossing({ queen: selectedQueen, drone });
+      return {
+        value: drone.code,
+        label: [drone.code, drone.line, drone.motherCode].filter(Boolean).join(" · "),
+        className:
+          !result || result.level === "ok"
+            ? "text-[hsl(150_45%_26%)] font-semibold"
+            : "text-[hsl(32_70%_28%)] font-semibold",
+      };
+    });
+
+  const blocked = crossing?.level === "blocked";
+  const pendingWarning = crossing?.level === "warning" && !warningAccepted;
+
+  useEffect(() => {
+    setWarningAccepted(false);
+  }, [form.queenId, form.droneCode]);
 
   const exportPdf = async () => {
     if (!selectedQueen) {
@@ -135,8 +143,16 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       toast.error("Selecciona la reina inseminada");
       return;
     }
-    if (consanguinity) {
-      toast.error(`No se puede inseminar por consanguinidad: ${consanguinity}`);
+    if (!selectedDrone) {
+      toast.error("Selecciona el lote de zánganos");
+      return;
+    }
+    if (blocked) {
+      toast.error(crossing.message);
+      return;
+    }
+    if (pendingWarning) {
+      toast.error("Confirma la advertencia de misma línea");
       return;
     }
     mutation.mutate({
@@ -144,7 +160,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       queenId: queen.id,
       queenCode: queen.code,
       line: queen.line ?? "",
-      droneLine: form.droneLine,
+      droneCode: selectedDrone.code,
+      droneLine: selectedDrone.line ?? "",
       droneCount: form.droneCount ? Number(form.droneCount) : undefined,
       semenVolume: form.semenVolume ? Number(form.semenVolume) : undefined,
       co2Minutes: form.co2Minutes ? Number(form.co2Minutes) : undefined,
@@ -162,6 +179,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       description="La reina pasa automáticamente a estado inseminada o en postura."
       onSubmit={submit}
       submitting={mutation.isPending}
+      submitDisabled={blocked || pendingWarning}
       submitLabel={insemination ? "Guardar" : "Registrar"}
     >
       <div className="grid gap-4 sm:grid-cols-2">
@@ -183,20 +201,24 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         <Field label="Fecha de inseminación">
           <Input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
         </Field>
-        <Field label="Línea de zánganos">
-          <Select value={form.droneLine || "none"} onValueChange={(v) => set("droneLine", v === "none" ? "" : v)}>
+        <Field label="Lote de zánganos *">
+          <Select value={form.droneCode || undefined} onValueChange={(v) => set("droneCode", v)}>
             <SelectTrigger>
-              <SelectValue placeholder="Selecciona línea" />
+              <SelectValue placeholder={selectedQueen ? "Lotes compatibles" : "Selecciona un lote"} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Sin línea</SelectItem>
-              {lineOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
+              {droneOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value} className={option.className}>
                   {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {selectedQueen && droneOptions.length === 0 && (
+            <p className="mt-1 text-[11px] font-medium text-destructive">
+              No hay lotes de zánganos compatibles con esta reina.
+            </p>
+          )}
         </Field>
         <Field label="N.º de zánganos">
           <Input
@@ -261,9 +283,31 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         <FileDown className="h-3.5 w-3.5" />
         Exportar ficha en PDF
       </Button>
-      {consanguinity && (
-        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11.5px] leading-relaxed text-destructive">
-          No se puede inseminar por consanguinidad: {consanguinity}. Cambia la línea de zánganos.
+      {blocked && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
+          {crossing.message}
+        </p>
+      )}
+      {crossing?.level === "warning" && (
+        <div className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+          <p>{crossing.message}</p>
+          {warningAccepted ? (
+            <p className="mt-1 font-medium">Advertencia aceptada.</p>
+          ) : (
+            <div className="mt-2 flex gap-2">
+              <Button type="button" size="sm" onClick={() => setWarningAccepted(true)}>
+                Sí
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => set("droneCode", "")}>
+                No
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {crossing?.level === "ok" && (
+        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+          {crossing.message}
         </p>
       )}
       <Field label="Notas">

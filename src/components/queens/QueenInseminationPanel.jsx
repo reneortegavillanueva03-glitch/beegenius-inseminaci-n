@@ -32,8 +32,8 @@ export default function QueenInseminationPanel({ inseminations = [] }) {
             Fue inseminada el {fmtDate(latest.date)}
           </p>
           <div className="mt-3 space-y-2">
+            <Row label="Lote de zánganos" value={latest.droneCode} />
             <Row label="Línea de zánganos" value={latest.droneLine} />
-            <Row label="Origen de zánganos" value={latest.droneOrigin} />
             <Row label="Técnico" value={latest.technician} />
             <Row label="Zánganos" value={latest.droneCount ? String(latest.droneCount) : ""} />
             <Row label="Semen" value={latest.semenVolume ? `${latest.semenVolume} µl` : ""} />

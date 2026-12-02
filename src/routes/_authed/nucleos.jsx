@@ -39,6 +39,8 @@ function NucsPage() {
     },
   });
 
+  const queenByCode = new Map(queens.map((queen) => [queen.code, queen]));
+
   const { data: lines = [] } = useQuery({
     queryKey: ["lines"],
     queryFn: async () => {
@@ -142,6 +144,18 @@ function NucsPage() {
                 <span className="text-muted-foreground">Reina</span>
                 <span className="num font-medium text-foreground">{nuc.queenCode || "Sin asignar"}</span>
               </div>
+              {nuc.queenCode && (
+                <>
+                  <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+                    <span className="text-muted-foreground">Línea de la reina</span>
+                    <span className="text-foreground/80">{queenByCode.get(nuc.queenCode)?.line || "—"}</span>
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+                    <span className="text-muted-foreground">Reina madre</span>
+                    <span className="num text-foreground/80">{queenByCode.get(nuc.queenCode)?.motherCode || "—"}</span>
+                  </div>
+                </>
+              )}
               <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
                 <span className="text-muted-foreground">Instalación</span>
                 <span className="text-foreground/80">{fmtDate(nuc.installedDate)}</span>

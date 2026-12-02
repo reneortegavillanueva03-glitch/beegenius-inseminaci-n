@@ -16,13 +16,13 @@
       "type": "string",
       "description": "L\u00ednea de la reina"
     },
+    "droneCode": {
+      "type": "string",
+      "description": "Lote de z\u00e1nganos utilizado"
+    },
     "droneLine": {
       "type": "string",
       "description": "L\u00ednea de los z\u00e1nganos"
-    },
-    "droneOrigin": {
-      "type": "string",
-      "description": "Colonia de origen de los z\u00e1nganos"
     },
     "droneCount": {
       "type": "number"

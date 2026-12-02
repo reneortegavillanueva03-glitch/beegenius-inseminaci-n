@@ -19,8 +19,8 @@ export async function exportInseminationPdf({ queen, form }) {
   pdf.section("Inseminación");
   pdf.rows([
     ["Fecha", form.date ? fmtDate(form.date) : ""],
+    ["Lote de zánganos", form.droneCode],
     ["Línea de zánganos", form.droneLine],
-    ["Origen de zánganos", form.droneOrigin],
     ["N.º de zánganos", form.droneCount],
     ["Semen (µl)", form.semenVolume],
     ["CO₂ (min)", form.co2Minutes],
