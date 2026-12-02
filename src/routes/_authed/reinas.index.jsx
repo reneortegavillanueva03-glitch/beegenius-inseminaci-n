@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import QueenFormDialog from "@/components/queens/QueenFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -171,6 +172,25 @@ function QueensPage() {
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(queen.layingDate)}</td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        <ViewRecordButton
+                          title={`Reina ${queen.code}`}
+                          description={queen.line ? `Línea ${queen.line}` : "Sin línea"}
+                          rows={[
+                            { label: "Código", value: queen.code },
+                            { label: "Línea", value: queen.line },
+                            { label: "Estado", value: QUEEN_STATUS[queen.status]?.label ?? queen.status },
+                            { label: "Apiario", value: queen.apiary },
+                            { label: "Reina madre", value: queen.motherCode },
+                            { label: "Núcleo", value: queen.nucCode },
+                            { label: "Colmena", value: queen.hiveCode },
+                            { label: "Traslarve", value: fmtDate(queen.graftDate) },
+                            { label: "Enjaulado", value: fmtDate(queen.cageDate) },
+                            { label: "Nacimiento", value: fmtDate(queen.emergenceDate) },
+                            { label: "Inseminación", value: fmtDate(queen.inseminationDate) },
+                            { label: "Postura", value: fmtDate(queen.layingDate) },
+                            { label: "Notas", value: queen.notes },
+                          ]}
+                        />
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(queen)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>

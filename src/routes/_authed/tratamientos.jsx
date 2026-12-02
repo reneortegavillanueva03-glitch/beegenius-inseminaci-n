@@ -8,6 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import TreatmentFormDialog from "@/components/tratamientos/TreatmentFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -161,6 +162,23 @@ function TreatmentsPage() {
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        <ViewRecordButton
+                          title={`Tratamiento ${treatment.code}`}
+                          description={treatment.product || "Sin producto"}
+                          rows={[
+                            { label: "Código", value: treatment.code },
+                            { label: "Tipo", value: TREATMENT_TYPE[treatment.type]?.label ?? treatment.type },
+                            { label: "Producto", value: treatment.product },
+                            { label: "Dosis", value: treatment.dose },
+                            { label: "Aplicado en", value: treatment.target },
+                            { label: "Fecha de aplicación", value: fmtDate(treatment.date) },
+                            { label: "Próxima aplicación", value: fmtDate(treatment.nextDate) },
+                            { label: "Días de carencia", value: treatment.withdrawalDays },
+                            { label: "Responsable", value: treatment.responsible },
+                            { label: "Estado", value: TREATMENT_STATUS[treatment.status]?.label ?? treatment.status },
+                            { label: "Notas", value: treatment.notes },
+                          ]}
+                        />
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(treatment)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>

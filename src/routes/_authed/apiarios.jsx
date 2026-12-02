@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import ApiaryFormDialog from "@/components/apiarios/ApiaryFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { APIARY_STATUS } from "@/lib/labels";
 
@@ -95,6 +96,18 @@ function ApiariesPage() {
                   <p className="mt-0.5 text-[13px] font-medium text-foreground/80">{apiary.name}</p>
                 </div>
                 <div className="flex items-center gap-1">
+                  <ViewRecordButton
+                    title={`Apiario ${apiary.code}`}
+                    description={apiary.name}
+                    rows={[
+                      { label: "Código", value: apiary.code },
+                      { label: "Nombre", value: apiary.name },
+                      { label: "Ubicación", value: apiary.location },
+                      { label: "Responsable", value: apiary.owner },
+                      { label: "Estado", value: APIARY_STATUS[apiary.status]?.label ?? apiary.status },
+                      { label: "Notas", value: apiary.notes },
+                    ]}
+                  />
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(apiary)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>

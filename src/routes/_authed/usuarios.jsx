@@ -11,6 +11,7 @@ import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import InviteUserDialog from "@/components/usuarios/InviteUserDialog";
 import LocalUserDialog from "@/components/usuarios/LocalUserDialog";
 import UserEditDialog from "@/components/usuarios/UserEditDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
@@ -127,6 +128,17 @@ function UsersPage() {
                 </Badge>
               )}
               <div className="flex shrink-0 items-center gap-1.5">
+                <ViewRecordButton
+                  title={userLabel(item)}
+                  description={item.isLocal ? "Registro sin acceso" : "Usuario del sistema"}
+                  rows={[
+                    { label: "Nombre", value: userLabel(item) },
+                    { label: "Correo", value: item.email },
+                    { label: "Rol", value: item.role === "admin" ? "Administrador" : "Usuario" },
+                    { label: "Acceso", value: item.isLocal ? "Sin acceso" : "Con acceso" },
+                    { label: "Notas", value: item.notes },
+                  ]}
+                />
                 <Button variant="outline" size="sm" className="h-8" onClick={() => openEdit(item)}>
                   <Pencil className="mr-1.5 h-3.5 w-3.5" />
                   Editar

@@ -8,6 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import TaskFormDialog from "@/components/tasks/TaskFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { TASK_TYPE, fmtDate } from "@/lib/labels";
 
@@ -78,6 +79,18 @@ function TasksPage() {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <span className="text-[11.5px] text-muted-foreground">{fmtDate(task.dueDate)}</span>
+        <ViewRecordButton
+          title={task.title}
+          description={task.done ? "Tarea completada" : "Tarea pendiente"}
+          rows={[
+            { label: "Título", value: task.title },
+            { label: "Tipo", value: TASK_TYPE[task.type]?.label ?? task.type },
+            { label: "Fecha límite", value: fmtDate(task.dueDate) },
+            { label: "Reina", value: task.queenCode },
+            { label: "Estado", value: task.done ? "Completada" : "Pendiente" },
+            { label: "Notas", value: task.notes },
+          ]}
+        />
         <button
           onClick={() => openEdit(task)}
           className="text-muted-foreground/60 transition-colors hover:text-foreground"

@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import NucFormDialog from "@/components/nucleos/NucFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { NUC_STATUS, NUC_TYPE, fmtDate } from "@/lib/labels";
 
@@ -116,6 +117,25 @@ function NucsPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
+                  <ViewRecordButton
+                    title={`Núcleo ${nuc.number}`}
+                    description={nuc.location || "Sin lugar"}
+                    rows={[
+                      { label: "Número", value: nuc.number },
+                      { label: "Tipo", value: NUC_TYPE[nuc.type]?.label ?? nuc.type },
+                      { label: "Estado", value: NUC_STATUS[nuc.status]?.label ?? nuc.status },
+                      { label: "Ubicación", value: nuc.location },
+                      { label: "Colmena de origen", value: nuc.originHive },
+                      { label: "Reina asignada", value: nuc.queenCode },
+                      { label: "Línea de la reina", value: queenByCode.get(nuc.queenCode)?.line },
+                      { label: "Reina madre", value: queenByCode.get(nuc.queenCode)?.motherCode },
+                      { label: "Reina anterior", value: nuc.previousQueenCode },
+                      { label: "Instalación", value: fmtDate(nuc.installedDate) },
+                      { label: "Última revisión", value: fmtDate(nuc.lastRevision) },
+                      { label: "Miel", value: nuc.honeyKg == null ? "" : `${nuc.honeyKg} kg` },
+                      { label: "Notas", value: nuc.notes },
+                    ]}
+                  />
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(nuc)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>

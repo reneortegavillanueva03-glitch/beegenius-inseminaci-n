@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import InseminationFormDialog from "@/components/inseminations/InseminationFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RESULT, RESULT_OPTIONS, fmtDate } from "@/lib/labels";
@@ -158,6 +159,24 @@ function InseminationsPage() {
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        <ViewRecordButton
+                          title={`Inseminación ${item.queenCode || ""}`}
+                          description={fmtDate(item.date)}
+                          rows={[
+                            { label: "Fecha", value: fmtDate(item.date) },
+                            { label: "Reina", value: item.queenCode },
+                            { label: "Línea de la reina", value: item.line },
+                            { label: "Lote de zánganos", value: item.droneCode },
+                            { label: "Línea de los zánganos", value: item.droneLine },
+                            { label: "N.º de zánganos", value: item.droneCount },
+                            { label: "Semen", value: item.semenVolume ? `${item.semenVolume} µl` : "" },
+                            { label: "CO₂", value: item.co2Minutes ? `${item.co2Minutes} min` : "" },
+                            { label: "Técnico", value: item.technician },
+                            { label: "Resultado", value: RESULT[item.result]?.label ?? item.result },
+                            { label: "Postura", value: fmtDate(item.layingDate) },
+                            { label: "Notas", value: item.notes },
+                          ]}
+                        />
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(item)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>

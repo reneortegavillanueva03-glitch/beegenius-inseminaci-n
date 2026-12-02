@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import MotherQueenFormDialog from "@/components/madres/MotherQueenFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { MOTHER_QUEEN_STATUS } from "@/lib/labels";
 
@@ -95,6 +96,18 @@ function MotherQueensPage() {
                   <p className="mt-0.5 text-[13px] font-medium text-foreground/80">{mother.line || "Sin línea"}</p>
                 </div>
                 <div className="flex items-center gap-1">
+                  <ViewRecordButton
+                    title={`Reina madre ${mother.code}`}
+                    description={mother.line || "Sin línea"}
+                    rows={[
+                      { label: "Código", value: mother.code },
+                      { label: "Línea", value: mother.line },
+                      { label: "Apiario", value: mother.apiary },
+                      { label: "Año de selección", value: mother.selectionYear },
+                      { label: "Estado", value: MOTHER_QUEEN_STATUS[mother.status]?.label ?? mother.status },
+                      { label: "Notas", value: mother.notes },
+                    ]}
+                  />
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(mother)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>

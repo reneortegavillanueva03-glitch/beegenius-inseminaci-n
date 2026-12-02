@@ -8,6 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import PlaceFormDialog from "@/components/lugares/PlaceFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/lugares")({
@@ -96,6 +97,15 @@ function PlacesPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
+                  <ViewRecordButton
+                    title={`Lugar ${place.code}`}
+                    description={place.name}
+                    rows={[
+                      { label: "Código", value: place.code },
+                      { label: "Nombre", value: place.name },
+                      { label: "Notas", value: place.notes },
+                    ]}
+                  />
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(place)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>

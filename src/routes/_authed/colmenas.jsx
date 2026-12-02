@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import HiveFormDialog from "@/components/colmenas/HiveFormDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { HIVE_STATUS, fmtDate } from "@/lib/labels";
 
@@ -117,6 +118,24 @@ function HivesPage() {
                   </p>
                 </div>
                 <div className="flex items-center gap-1">
+                  <ViewRecordButton
+                    title={`Colmena ${hive.code}`}
+                    description={hive.location || "Sin ubicación"}
+                    rows={[
+                      { label: "Código", value: hive.code },
+                      { label: "Estado", value: HIVE_STATUS[hive.status]?.label ?? hive.status },
+                      { label: "Ubicación", value: hive.location },
+                      { label: "Línea", value: hive.line },
+                      { label: "Reina instalada", value: hive.queenCode },
+                      { label: "Línea de la reina", value: queenByCode.get(hive.queenCode)?.line },
+                      { label: "Reina madre", value: queenByCode.get(hive.queenCode)?.motherCode },
+                      { label: "Reina anterior", value: hive.previousQueenCode },
+                      { label: "Instalación", value: fmtDate(hive.installedDate) },
+                      { label: "Última revisión", value: fmtDate(hive.lastRevision) },
+                      { label: "Miel", value: hive.honeyKg == null ? "" : `${hive.honeyKg} kg` },
+                      { label: "Notas", value: hive.notes },
+                    ]}
+                  />
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(hive)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>

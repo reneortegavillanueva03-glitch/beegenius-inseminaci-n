@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Pencil, Crown, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 
 const TRAITS = [
   { key: "gentleness", label: "Docilidad" },
@@ -28,6 +29,22 @@ export default function LineCard({ line, onEdit, onDelete }) {
           <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">{line.origin || "Sin origen registrado"}</p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <ViewRecordButton
+            title={`Línea ${line.code || line.name}`}
+            description={line.name}
+            rows={[
+              { label: "Código", value: line.code },
+              { label: "Nombre", value: line.name },
+              { label: "Origen", value: line.origin },
+              { label: "Docilidad", value: line.gentleness ? `${line.gentleness}/5` : "" },
+              { label: "Producción", value: line.productivity ? `${line.productivity}/5` : "" },
+              { label: "Higiene", value: line.hygienic ? `${line.hygienic}/5` : "" },
+              { label: "Varroa", value: line.varroa ? `${line.varroa}/5` : "" },
+              { label: "Media de miel", value: line.honeyAvg ? `${line.honeyAvg} kg/colmena` : "" },
+              { label: "Activa", value: line.active === false ? "No" : "Sí" },
+              { label: "Notas", value: line.notes },
+            ]}
+          />
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(line)}>
             <Pencil className="h-3.5 w-3.5" />
           </Button>

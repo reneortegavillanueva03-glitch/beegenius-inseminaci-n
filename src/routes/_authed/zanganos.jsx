@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DroneFormDialog from "@/components/zanganos/DroneFormDialog";
 import FillMotherDialog from "@/components/zanganos/FillMotherDialog";
+import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -184,6 +185,20 @@ function DronesPage() {
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
+                        <ViewRecordButton
+                          title={`Zángano ${drone.code}`}
+                          description={drone.line || "Sin línea"}
+                          rows={[
+                            { label: "Código", value: drone.code },
+                            { label: "Línea", value: drone.line },
+                            { label: "Reina madre", value: drone.motherCode },
+                            { label: "Colmena de origen", value: drone.colony },
+                            { label: "Nacimiento", value: fmtDate(drone.emergenceDate) },
+                            { label: "Viable", value: isDroneViable(drone.emergenceDate) ? "Sí" : "No" },
+                            { label: "Estado", value: DRONE_STATUS[drone.status]?.label ?? drone.status },
+                            { label: "Notas", value: drone.notes },
+                          ]}
+                        />
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(drone)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
