@@ -16,6 +16,7 @@ import { computeGeneticHealth } from "@/lib/geneticHealth";
 import { exportInseminationPdf } from "@/lib/inseminationPdf";
 import { DRONE_TYPE, RESULT_OPTIONS } from "@/lib/labels";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
+import { logAudit } from "@/lib/audit";
 
 function today() {
   return new Date().toISOString().slice(0, 10);
@@ -190,6 +191,12 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       } else {
         await base44.entities.Insemination.create(payload);
       }
+      await logAudit({
+        module: "Inseminaciones",
+        recordCode: payload.queenCode,
+        action: insemination ? "actualizado" : "creado",
+        detail: [payload.droneCode, payload.result].filter(Boolean).join(" · "),
+      });
       if (payload.queenId) {
         await base44.entities.Queen.update(payload.queenId, {
           status: "inseminada",

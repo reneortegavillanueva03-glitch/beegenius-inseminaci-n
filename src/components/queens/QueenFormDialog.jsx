@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { QUEEN_STATUS_OPTIONS, DRONE_TYPE_OPTIONS } from "@/lib/labels";
+import { logAudit } from "@/lib/audit";
 
 const EMPTY = {
   code: "",
@@ -97,8 +98,18 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
   }
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      queen ? base44.entities.Queen.update(queen.id, payload) : base44.entities.Queen.create(payload),
+    mutationFn: async (payload) => {
+      const record = queen
+        ? await base44.entities.Queen.update(queen.id, payload)
+        : await base44.entities.Queen.create(payload);
+      await logAudit({
+        module: "Reinas",
+        recordCode: payload.code,
+        action: queen ? "actualizado" : "creado",
+        detail: payload.line ? `Línea ${payload.line}` : "",
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["queens"] });
       toast.success(queen ? "Reina actualizada" : "Reina registrada");
@@ -116,8 +127,8 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
     }
     const existing = await base44.entities.Queen.filter({ code }, { limit: 5 });
     const other = existing.items.find((item) => item.id !== queen?.id);
-    if (other?.apiary && other.apiary !== form.apiary) {
-      toast.error(`Reina agregada: ya está registrada en el apiario ${other.apiary}`);
+    if (other) {
+      toast.error(`Código ya registrado: ${other.code}${other.apiary ? ` en el apiario ${other.apiary}` : ""}`);
       return;
     }
     // Al guardar, las fechas se recalculan desde el traslarve

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { QUEEN_ORDER_STATUS_OPTIONS } from "@/lib/labels";
+import { logAudit } from "@/lib/audit";
 
 const EMPTY = {
   code: "",
@@ -53,10 +54,18 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      order
-        ? base44.entities.QueenOrder.update(order.id, payload)
-        : base44.entities.QueenOrder.create(payload),
+    mutationFn: async (payload) => {
+      const record = order
+        ? await base44.entities.QueenOrder.update(order.id, payload)
+        : await base44.entities.QueenOrder.create(payload);
+      await logAudit({
+        module: "Pedidos",
+        recordCode: payload.code,
+        action: order ? "actualizado" : "creado",
+        detail: [payload.customer, `${payload.quantity} reinas`].filter(Boolean).join(" · "),
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["queen-orders"] });
       toast.success(order ? "Pedido actualizado" : "Pedido registrado");
@@ -65,7 +74,7 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
     onError: () => toast.error("No se pudo guardar el pedido"),
   });
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     if (!form.code.trim()) {
       toast.error("El código del pedido es obligatorio");
@@ -77,6 +86,11 @@ export default function OrderFormDialog({ open, onOpenChange, order, suggestedCo
     }
     if (!form.quantity || Number(form.quantity) <= 0) {
       toast.error("Indica la cantidad de reinas");
+      return;
+    }
+    const existing = await base44.entities.QueenOrder.filter({ code: form.code.trim() }, { limit: 5 });
+    if (existing.items.some((item) => item.id !== order?.id)) {
+      toast.error(`Código ya registrado: ${form.code.trim()}`);
       return;
     }
     mutation.mutate({

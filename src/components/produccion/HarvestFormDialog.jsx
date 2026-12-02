@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { fmtDate } from "@/lib/labels";
+import { logAudit } from "@/lib/audit";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -64,6 +65,12 @@ export default function HarvestFormDialog({ open, onOpenChange, defaultHiveCode 
           honeyKg: Number(hive.honeyKg ?? 0) + payload.kg,
         });
       }
+      await logAudit({
+        module: "Cosechas",
+        recordCode: payload.hiveCode,
+        action: "creado",
+        detail: `${payload.kg} kg`,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["harvests"] });

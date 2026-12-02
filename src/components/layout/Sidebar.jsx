@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database, History } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
@@ -43,6 +43,7 @@ const SECTIONS = [
     title: "Administración",
     items: [
       { href: "/usuarios", label: "Usuarios", icon: Users },
+      { href: "/actividad", label: "Actividad", icon: History },
       { href: "/respaldo", label: "Respaldo", icon: Database },
       { href: "/ajustes", label: "Ajustes", icon: SettingsIcon },
     ],

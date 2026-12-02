@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
+import { logAudit } from "@/lib/audit";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -61,10 +62,18 @@ export default function CollectionFormDialog({ open, onOpenChange, collection, s
   };
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      collection
-        ? base44.entities.SemenCollection.update(collection.id, payload)
-        : base44.entities.SemenCollection.create(payload),
+    mutationFn: async (payload) => {
+      const record = collection
+        ? await base44.entities.SemenCollection.update(collection.id, payload)
+        : await base44.entities.SemenCollection.create(payload);
+      await logAudit({
+        module: "Banco de semen",
+        recordCode: payload.code,
+        action: collection ? "actualizado" : "creado",
+        detail: [payload.droneCode, payload.volume ? `${payload.volume} µl` : ""].filter(Boolean).join(" · "),
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["semen-collections"] });
       toast.success(collection ? "Colecta actualizada" : "Colecta registrada");
@@ -73,7 +82,7 @@ export default function CollectionFormDialog({ open, onOpenChange, collection, s
     onError: () => toast.error("No se pudo guardar la colecta"),
   });
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     if (!form.code.trim()) {
       toast.error("El código de la colecta es obligatorio");
@@ -81,6 +90,11 @@ export default function CollectionFormDialog({ open, onOpenChange, collection, s
     }
     if (!form.date) {
       toast.error("Indica la fecha de la colecta");
+      return;
+    }
+    const existing = await base44.entities.SemenCollection.filter({ code: form.code.trim() }, { limit: 5 });
+    if (existing.items.some((item) => item.id !== collection?.id)) {
+      toast.error(`Código ya registrado: ${form.code.trim()}`);
       return;
     }
     mutation.mutate({

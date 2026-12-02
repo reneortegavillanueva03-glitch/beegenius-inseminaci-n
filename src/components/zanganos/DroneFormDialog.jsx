@@ -17,6 +17,7 @@ import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { DRONE_STATUS_OPTIONS, DRONE_TYPE_OPTIONS } from "@/lib/labels";
 import { isDroneViable } from "@/lib/droneViability";
+import { logAudit } from "@/lib/audit";
 
 const EMPTY = {
   code: "",
@@ -129,8 +130,18 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       : colonies;
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      drone ? base44.entities.Drone.update(drone.id, payload) : base44.entities.Drone.create(payload),
+    mutationFn: async (payload) => {
+      const record = drone
+        ? await base44.entities.Drone.update(drone.id, payload)
+        : await base44.entities.Drone.create(payload);
+      await logAudit({
+        module: "Zánganos",
+        recordCode: payload.code,
+        action: drone ? "actualizado" : "creado",
+        detail: payload.colony ? `Origen ${payload.colony}` : "",
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["drones"] });
       queryClient.invalidateQueries({ queryKey: ["drones-all"] });

@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { BREEDING_BATCH_STATUS_OPTIONS, fmtDate } from "@/lib/labels";
+import { logAudit } from "@/lib/audit";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const addDays = (value, days) => {
@@ -84,10 +85,18 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
       : null;
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      batch
-        ? base44.entities.BreedingBatch.update(batch.id, payload)
-        : base44.entities.BreedingBatch.create(payload),
+    mutationFn: async (payload) => {
+      const record = batch
+        ? await base44.entities.BreedingBatch.update(batch.id, payload)
+        : await base44.entities.BreedingBatch.create(payload);
+      await logAudit({
+        module: "Lotes de cría",
+        recordCode: payload.code,
+        action: batch ? "actualizado" : "creado",
+        detail: payload.cells ? `${payload.cells} celdas` : "",
+      });
+      return record;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["batches"] });
       toast.success(batch ? "Lote actualizado" : "Lote de cría registrado");
@@ -96,7 +105,7 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
     onError: () => toast.error("No se pudo guardar el lote"),
   });
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
     if (!form.code.trim()) {
       toast.error("El código del lote es obligatorio");
@@ -104,6 +113,11 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
     }
     if (!form.graftDate) {
       toast.error("Indica la fecha de traslarve");
+      return;
+    }
+    const existing = await base44.entities.BreedingBatch.filter({ code: form.code.trim() }, { limit: 5 });
+    if (existing.items.some((item) => item.id !== batch?.id)) {
+      toast.error(`Código ya registrado: ${form.code.trim()}`);
       return;
     }
     mutation.mutate({

@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "name": "AuditLog",
+  "properties": {
+    "module": {
+      "type": "string",
+      "description": "M\u00f3dulo afectado, por ejemplo Reinas o Inseminaciones"
+    },
+    "recordCode": {
+      "type": "string",
+      "description": "C\u00f3digo del registro afectado"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "creado",
+        "actualizado",
+        "eliminado"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "red"
+      ],
+      "default": "creado"
+    },
+    "detail": {
+      "type": "string",
+      "description": "Resumen del cambio registrado"
+    },
+    "actor": {
+      "type": "string",
+      "description": "Persona que realiz\u00f3 el cambio"
+    }
+  },
+  "required": [
+    "module",
+    "action"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

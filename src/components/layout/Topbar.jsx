@@ -14,6 +14,7 @@ import {
 export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
   const { user, logout } = useAuth();
   const [today, setToday] = useState("");
+  const season = new Date().getFullYear();
 
   useEffect(() => {
     setToday(
@@ -53,7 +54,7 @@ export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
 
         <div className="ml-auto flex items-center gap-3">
           <span className="hidden rounded-full border border-border bg-card px-3 py-1 text-[11.5px] font-medium text-muted-foreground md:inline">
-            Temporada 2026
+            Temporada {season}
           </span>
           <TaskAlerts />
           <DropdownMenu>
