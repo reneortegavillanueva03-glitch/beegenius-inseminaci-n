@@ -36,14 +36,17 @@ export default function LineFormDialog({ open, onOpenChange, line }) {
     setCustomOrigin(false);
     let alive = true;
     Promise.all([
+      base44.entities.Place.list({ sort: "name", limit: 200 }),
       base44.entities.BreedingLine.list({ limit: 200 }),
-      base44.entities.Hive.list({ limit: 200 }),
     ])
-      .then(([lines, hives]) => {
+      .then(([placePage, linePage]) => {
         if (!alive) return;
         const bag = new Set();
-        lines.items.forEach((item) => item.origin && bag.add(item.origin.trim()));
-        hives.items.forEach((item) => item.location && bag.add(item.location.trim()));
+        placePage.items.forEach((place) => {
+          const name = (place.name ?? "").trim();
+          if (name) bag.add(name);
+        });
+        linePage.items.forEach((item) => item.origin && bag.add(item.origin.trim()));
         setPlaces([...bag].sort((a, b) => a.localeCompare(b, "es")));
       })
       .catch(() => {});
