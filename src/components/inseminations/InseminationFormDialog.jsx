@@ -120,12 +120,12 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     mutationFn: async (payload) => {
       if (insemination) {
         await base44.entities.Insemination.update(insemination.id, payload);
-        return;
+      } else {
+        await base44.entities.Insemination.create(payload);
       }
-      await base44.entities.Insemination.create(payload);
       if (payload.queenId) {
         await base44.entities.Queen.update(payload.queenId, {
-          status: payload.result === "aceptada" ? "en_postura" : "inseminada",
+          status: "inseminada",
           inseminationDate: payload.date,
         });
       }
