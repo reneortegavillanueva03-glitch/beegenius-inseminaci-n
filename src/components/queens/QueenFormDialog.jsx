@@ -118,7 +118,16 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
       toast.error(`Reina agregada: ya está registrada en el apiario ${other.apiary}`);
       return;
     }
-    mutation.mutate({ ...form, code });
+    // Al guardar, las fechas se recalculan desde el traslarve
+    const dates = form.graftDate
+      ? {
+          graftDate: form.graftDate,
+          cageDate: shift(form.graftDate, 11),
+          emergenceDate: shift(form.graftDate, 14),
+          layingDate: shift(form.graftDate, 20),
+        }
+      : {};
+    mutation.mutate({ ...form, ...dates, code });
   };
 
   return (
