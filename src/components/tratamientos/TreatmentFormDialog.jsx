@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -44,6 +44,15 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
     queryKey: ["nucs"],
     queryFn: async () => {
       const page = await base44.entities.MatingNuc.list({ sort: "number", limit: 300 });
+      return page.items;
+    },
+  });
+
+  // Historial completo, para avisar si se repite el mismo producto en la misma colonia
+  const { data: history = [] } = useQuery({
+    queryKey: ["treatments", "rotation"],
+    queryFn: async () => {
+      const page = await base44.entities.Treatment.list({ sort: "-date", limit: 300 });
       return page.items;
     },
   });
@@ -98,6 +107,27 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
   }, [open, treatment]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Rotación de principio activo: repetir el mismo producto en menos de 90 días
+  // favorece la resistencia de la varroa, así que se recomienda alternarlo.
+  const rotation = useMemo(() => {
+    const product = form.product.trim().toLowerCase();
+    if (!product || !form.target || !form.date) return null;
+    const previous = history
+      .filter(
+        (item) =>
+          item.id !== treatment?.id &&
+          (item.product ?? "").trim().toLowerCase() === product &&
+          item.target === form.target &&
+          item.date &&
+          item.date < form.date
+      )
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    if (!previous.length) return null;
+    const last = previous[0];
+    const gap = Math.round((new Date(form.date) - new Date(last.date)) / 86400000);
+    return gap < 90 ? { code: last.code, date: last.date, gap } : null;
+  }, [history, form.product, form.target, form.date, treatment?.id]);
 
   const mutation = useMutation({
     mutationFn: (payload) =>
@@ -248,6 +278,13 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
           </Select>
         </Field>
       </div>
+      {rotation && (
+        <p className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+          Rotación recomendada: {form.target} recibió {form.product} el {rotation.date} (tratamiento {rotation.code}), hace{" "}
+          {rotation.gap} días. Repetir el mismo principio activo favorece la resistencia de la varroa; conviene alternar el
+          producto.
+        </p>
+      )}
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} />
       </Field>

@@ -11,6 +11,7 @@ import QueenFormDialog from "@/components/queens/QueenFormDialog";
 import FollowUpDialog from "@/components/queens/FollowUpDialog";
 import QueenInseminationPanel from "@/components/queens/QueenInseminationPanel";
 import PedigreeCard from "@/components/queens/PedigreeCard";
+import QueenTimeline from "@/components/queens/QueenTimeline";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -69,6 +70,15 @@ function QueenDetailPage() {
     queryKey: ["followups", queenId],
     queryFn: async () => {
       const page = await base44.entities.FollowUp.filter({ queenId }, { sort: "-date", limit: 50 });
+      return page.items;
+    },
+  });
+
+  const { data: tasks = [] } = useQuery({
+    queryKey: ["tasks", "queen", queen?.code],
+    enabled: !!queen?.code,
+    queryFn: async () => {
+      const page = await base44.entities.Task.filter({ queenCode: queen.code }, { sort: "-dueDate", limit: 50 });
       return page.items;
     },
   });
@@ -282,6 +292,8 @@ function QueenDetailPage() {
           </div>
         )}
       </div>
+
+      <QueenTimeline queen={queen} inseminations={inseminations} followUps={followUps} tasks={tasks} />
 
       <QueenFormDialog
         open={editOpen}

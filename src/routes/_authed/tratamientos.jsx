@@ -16,6 +16,19 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import { TREATMENT_STATUS, TREATMENT_STATUS_OPTIONS, TREATMENT_TYPE, fmtDate } from "@/lib/labels";
 import { treatmentEfficacy } from "@/lib/treatmentEfficacy";
+import { withdrawalInfo, todayISO } from "@/lib/withdrawal";
+
+function WithdrawalCell({ treatment, today }) {
+  const info = withdrawalInfo(treatment, today);
+  if (!info) return <span className="text-muted-foreground">—</span>;
+  return info.active ? (
+    <span className="font-semibold text-destructive">
+      {info.daysLeft} d · hasta {fmtDate(info.limitDate)}
+    </span>
+  ) : (
+    <span className="font-semibold text-[hsl(155_45%_26%)]">Cumplida</span>
+  );
+}
 
 export const Route = createFileRoute("/_authed/tratamientos")({
   head: () => ({ meta: [{ title: "Tratamientos · Apiario" }] }),
@@ -130,7 +143,7 @@ function TreatmentsPage() {
             <table className="w-full min-w-[940px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Código", "Tipo", "Producto", "Aplicado en", "Aplicación", "Próxima", "Eficacia varroa", "Estado", ""].map(
+                  {["Código", "Tipo", "Producto", "Aplicado en", "Aplicación", "Próxima", "Eficacia varroa", "Carencia", "Estado", ""].map(
                     (head, index) => (
                       <th
                         key={head || `col-${index}`}
@@ -165,6 +178,9 @@ function TreatmentsPage() {
                       ) : (
                         <span className="font-semibold text-foreground/80">{treatmentEfficacy(treatment)} %</span>
                       )}
+                    </td>
+                    <td className="px-5 py-3 text-[12px]">
+                      <WithdrawalCell treatment={treatment} today={todayISO()} />
                     </td>
                     <td className="px-5 py-3">
                       <StatusBadge value={treatment.status} map={TREATMENT_STATUS} />

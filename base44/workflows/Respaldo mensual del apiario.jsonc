@@ -1,0 +1,46 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "respaldo_mensual_apiario",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "enviar_respaldo": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/respaldo",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Enviar respaldo CSV",
+            "description": "Reinas, inseminaciones, cosechas, pedidos y finanzas"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 8 1 * *",
+      "one_time_date": null,
+      "timezone": "America/Lima",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Respaldo mensual del apiario",
+  "description": "El primer d\u00eda de cada mes env\u00eda por correo un CSV de reinas, inseminaciones, cosechas, pedidos y finanzas."
+}

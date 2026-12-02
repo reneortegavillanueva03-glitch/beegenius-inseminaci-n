@@ -161,7 +161,8 @@ function QueensPage() {
             }
           />
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
@@ -261,6 +262,51 @@ function QueensPage() {
               </tbody>
             </table>
           </div>
+          <ul className="divide-y md:hidden">
+            {visible.map((queen) => (
+              <li key={queen.id} className="px-4 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link
+                      to="/reinas/$queenId"
+                      params={{ queenId: queen.id }}
+                      className="num text-[13px] font-semibold text-foreground"
+                    >
+                      {queen.code}
+                    </Link>
+                    <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
+                      {queen.line ? `Línea ${queen.line}` : "Sin línea"} · {queen.apiary || "Sin apiario"}
+                    </p>
+                  </div>
+                  <StatusBadge value={queen.status} map={QUEEN_STATUS} />
+                </div>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11.5px] text-muted-foreground">
+                  <span>Nac. {fmtDate(queen.emergenceDate)}</span>
+                  <span>Postura {fmtDate(queen.layingDate)}</span>
+                  {markingForQueen(queen) && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className={`h-2 w-2 rounded-full ${markingForQueen(queen).dot}`} />
+                      {markingForQueen(queen).label}
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 flex items-center justify-end gap-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(queen)}>
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground"
+                    onClick={() => setDeleting(queen)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+          </>
         )}
       </div>
 

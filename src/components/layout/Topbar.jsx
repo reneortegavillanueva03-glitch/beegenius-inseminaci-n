@@ -7,6 +7,7 @@ import useApiaryFilter from "@/hooks/useApiaryFilter";
 import { setApiaryFilter } from "@/lib/apiaryFilter";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import TaskAlerts from "@/components/layout/TaskAlerts";
+import GlobalSearch from "@/components/layout/GlobalSearch";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -88,6 +89,7 @@ export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
               </SelectContent>
             </Select>
           </div>
+          <GlobalSearch />
           <TaskAlerts />
           <DropdownMenu>
             <DropdownMenuTrigger className="flex items-center gap-2 rounded-full border border-border bg-card py-1 pl-1 pr-2.5 transition-colors hover:bg-secondary">
