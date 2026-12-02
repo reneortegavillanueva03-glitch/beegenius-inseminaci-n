@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Bug, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Bug, ListChecks, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DroneFormDialog from "@/components/zanganos/DroneFormDialog";
+import FillMotherDialog from "@/components/zanganos/FillMotherDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -35,6 +36,7 @@ function DronesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [fillOpen, setFillOpen] = useState(false);
   const queryClient = useQueryClient();
 
   const { data: drones = [], isLoading } = useQuery({
@@ -91,10 +93,16 @@ function DronesPage() {
         title="Zánganos"
         description="Zánganos de las colonias de origen: línea, colmena y disponibilidad para la colecta de semen."
         actions={
-          <Button onClick={openNew}>
-            <Plus className="mr-1.5 h-4 w-4" />
-            Nuevo zángano
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={() => setFillOpen(true)}>
+              <ListChecks className="mr-1.5 h-4 w-4" />
+              Completar reina madre
+            </Button>
+            <Button onClick={openNew}>
+              <Plus className="mr-1.5 h-4 w-4" />
+              Nuevo zángano
+            </Button>
+          </div>
         }
       />
 
@@ -221,6 +229,8 @@ function DronesPage() {
       </AlertDialog>
 
       <DroneFormDialog open={dialogOpen} onOpenChange={setDialogOpen} drone={editing} lines={lines} hives={hives} />
+
+      <FillMotherDialog open={fillOpen} onOpenChange={setFillOpen} />
     </>
   );
 }

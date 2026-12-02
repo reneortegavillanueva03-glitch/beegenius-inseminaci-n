@@ -75,23 +75,29 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
   const selectedDrone = drones.find((item) => item.code === form.droneCode);
   const crossing = evaluateCrossing({ queen: selectedQueen, drone: selectedDrone });
 
-  // Oculta los lotes bloqueados (misma madre, hijos propios o misma colmena de origen)
-  const droneOptions = drones
-    .filter((drone) => {
-      if (drone.code === form.droneCode) return true;
-      return evaluateCrossing({ queen: selectedQueen, drone })?.level !== "blocked";
-    })
-    .map((drone) => {
-      const result = evaluateCrossing({ queen: selectedQueen, drone });
-      return {
-        value: drone.code,
-        label: [drone.code, drone.line, drone.motherCode].filter(Boolean).join(" · "),
-        className:
-          !result || result.level === "ok"
-            ? "text-[hsl(150_45%_26%)] font-semibold"
-            : "text-[hsl(32_70%_28%)] font-semibold",
-      };
-    });
+  // Todos los lotes visibles, con etiqueta de color según el resultado del cruce
+  const droneOptions = drones.map((drone) => {
+    const result = evaluateCrossing({ queen: selectedQueen, drone });
+    const base = [drone.code, drone.line].filter(Boolean).join(" · ");
+    const className =
+      result?.level === "blocked"
+        ? "text-destructive font-semibold"
+        : result?.level === "warning"
+          ? "text-[hsl(32_70%_28%)] font-semibold"
+          : "text-[hsl(150_45%_26%)] font-semibold";
+    return {
+      value: drone.code,
+      label: result ? `${base} — ${result.tag}` : base,
+      className: result ? className : "",
+    };
+  });
+
+  const crossingDetails = [
+    { label: "Línea de la reina", value: selectedQueen?.line },
+    { label: "Línea del zángano", value: selectedDrone?.line },
+    { label: "Madre de la reina", value: selectedQueen?.motherCode },
+    { label: "Madre del zángano", value: selectedDrone?.motherCode },
+  ];
 
   const blocked = crossing?.level === "blocked";
   const pendingWarning = crossing?.level === "warning" && !warningAccepted;
@@ -201,10 +207,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         <Field label="Fecha de inseminación">
           <Input type="date" value={form.date} onChange={(e) => set("date", e.target.value)} />
         </Field>
-        <Field label="Lote de zánganos *">
+        <Field label="Lote de zánganos *" className="sm:col-span-2">
           <Select value={form.droneCode || undefined} onValueChange={(v) => set("droneCode", v)}>
             <SelectTrigger>
-              <SelectValue placeholder={selectedQueen ? "Lotes compatibles" : "Selecciona un lote"} />
+              <SelectValue placeholder="Selecciona un lote" />
             </SelectTrigger>
             <SelectContent>
               {droneOptions.map((option) => (
@@ -214,11 +220,14 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
               ))}
             </SelectContent>
           </Select>
-          {selectedQueen && droneOptions.length === 0 && (
-            <p className="mt-1 text-[11px] font-medium text-destructive">
-              No hay lotes de zánganos compatibles con esta reina.
-            </p>
-          )}
+          <div className="mt-2 grid gap-x-4 gap-y-1 rounded-lg border bg-secondary/40 px-3 py-2 sm:grid-cols-2">
+            {crossingDetails.map((item) => (
+              <div key={item.label} className="flex items-center justify-between gap-2 text-[11.5px]">
+                <span className="text-muted-foreground">{item.label}</span>
+                <span className="num font-semibold text-foreground/80">{item.value || "—"}</span>
+              </div>
+            ))}
+          </div>
         </Field>
         <Field label="N.º de zánganos">
           <Input
