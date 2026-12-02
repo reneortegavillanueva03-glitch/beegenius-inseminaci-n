@@ -15,7 +15,6 @@ import { evaluateQueenAssignment } from "@/lib/assignmentRules";
 const EMPTY = {
   number: "",
   location: "",
-  originHive: "",
   type: "fecundacion",
   status: "libre",
   queenCode: "",
@@ -39,7 +38,6 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
           ? {
               number: nuc.number ?? "",
               location: nuc.location ?? "",
-              originHive: nuc.originHive ?? "",
               type: nuc.type ?? "fecundacion",
               status: nuc.status ?? "libre",
               queenCode: nuc.queenCode ?? "",
@@ -75,14 +73,6 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
     return options;
   }, [places, form.location]);
 
-  const { data: hives = [] } = useQuery({
-    queryKey: ["hives"],
-    queryFn: async () => {
-      const page = await base44.entities.Hive.list({ sort: "code", limit: 300 });
-      return page.items;
-    },
-  });
-
   const { data: assignments = [], refetch: refetchAssignments } = useQuery({
     queryKey: ["queen-assignments"],
     queryFn: async () => {
@@ -110,7 +100,6 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
 
   const currentQueenCode = nuc?.queenCode ?? "";
   const changed = form.queenCode !== currentQueenCode;
-  const originHiveQueenCode = hives.find((hive) => hive.code === form.originHive)?.queenCode ?? "";
 
   // Reina anterior: la asignada hoy y la que quedó guardada en el historial
   const storedPreviousCode = nuc?.previousQueenCode ?? "";
@@ -129,7 +118,6 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
     return evaluateQueenAssignment({
       queen,
       previousQueens,
-      originHiveQueenCode,
       assignedElsewhere: assignedElsewhere.has(queen.code),
     });
   };
@@ -315,21 +303,6 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
               </div>
             ))}
           </div>
-        </Field>
-        <Field label="Colmena de origen">
-          <Select value={form.originHive || "none"} onValueChange={(v) => set("originHive", v === "none" ? "" : v)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Sin colmena" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">Sin colmena</SelectItem>
-              {hives.map((hive) => (
-                <SelectItem key={hive.id} value={hive.code}>
-                  {hive.code}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
         </Field>
         <Field label="Línea">
           <Select value={form.line || "none"} onValueChange={(v) => set("line", v === "none" ? "" : v)}>

@@ -10,10 +10,6 @@
       "type": "string",
       "description": "Ubicaci\u00f3n en el apiario"
     },
-    "originHive": {
-      "type": "string",
-      "description": "Colmena de origen de donde sali\u00f3 el n\u00facleo"
-    },
     "type": {
       "type": "string",
       "enum": [

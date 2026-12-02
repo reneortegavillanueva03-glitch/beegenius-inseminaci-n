@@ -125,7 +125,6 @@ function NucsPage() {
                       { label: "Tipo", value: NUC_TYPE[nuc.type]?.label ?? nuc.type },
                       { label: "Estado", value: NUC_STATUS[nuc.status]?.label ?? nuc.status },
                       { label: "Ubicación", value: nuc.location },
-                      { label: "Colmena de origen", value: nuc.originHive },
                       { label: "Reina asignada", value: nuc.queenCode },
                       { label: "Línea de la reina", value: queenByCode.get(nuc.queenCode)?.line },
                       { label: "Reina madre", value: queenByCode.get(nuc.queenCode)?.motherCode },
