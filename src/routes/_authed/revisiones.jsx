@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ClipboardList, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Camera, ClipboardList, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { deleteWithAudit } from "@/lib/audit";
@@ -110,7 +110,7 @@ function InspectionsPage() {
             <table className="w-full min-w-[940px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Fecha", "Colmena", "Tipo", "Colonia", "Cría", "Miel", "Reina", "Celdas", "Varroa", ""].map(
+                  {["Fecha", "Colmena", "Tipo", "Colonia", "Cría", "Miel", "Reina", "Celdas", "Varroa", "Fotos", ""].map(
                     (head, index) => (
                       <th
                         key={head || `col-${index}`}
@@ -143,6 +143,16 @@ function InspectionsPage() {
                     <td className="num px-5 py-3 text-[12.5px] text-foreground/80">
                       {item.varroaCount == null ? "—" : `${item.varroaCount} %`}
                     </td>
+                    <td className="px-5 py-3 text-[12.5px] text-foreground/80">
+                      {item.photoUris?.length ? (
+                        <span className="inline-flex items-center gap-1">
+                          <Camera className="h-3.5 w-3.5" />
+                          {item.photoUris.length}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
                         <ViewRecordButton
@@ -159,6 +169,7 @@ function InspectionsPage() {
                             { label: "Celdas reales", value: yesNo(item.queenCells) },
                             { label: "Varroa (ácaros / 100 abejas)", value: item.varroaCount },
                             { label: "Responsable", value: item.technician },
+                            { label: "Fotos", value: item.photoUris?.length ? `${item.photoUris.length} adjuntas` : null },
                             { label: "Notas", value: item.notes },
                           ]}
                         />

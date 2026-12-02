@@ -1,0 +1,82 @@
+{
+  "type": "object",
+  "name": "InventoryItem",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Nombre del equipo o insumo"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "equipo",
+        "insumo"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow"
+      ],
+      "default": "insumo"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unidad de medida, por ejemplo unidades, kg o litros"
+    },
+    "stock": {
+      "type": "number",
+      "description": "Cantidad disponible"
+    },
+    "minStock": {
+      "type": "number",
+      "description": "Cantidad m\u00ednima antes de reponer"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "category"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

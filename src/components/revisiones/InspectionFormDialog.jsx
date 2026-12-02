@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { COLONY_OPTIONS, INSPECTION_TYPE_OPTIONS } from "@/lib/labels";
+import InspectionPhotos from "@/components/revisiones/InspectionPhotos";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -22,6 +23,7 @@ const EMPTY = {
   queenCells: "",
   varroaCount: "",
   technician: "",
+  photoUris: [],
   notes: "",
 };
 
@@ -52,6 +54,7 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
             queenCells: inspection.queenCells == null ? "" : inspection.queenCells ? "si" : "no",
             varroaCount: inspection.varroaCount ?? "",
             technician: inspection.technician ?? "",
+            photoUris: inspection.photoUris ?? [],
             notes: inspection.notes ?? "",
           }
         : { ...EMPTY, hiveCode: defaultHiveCode }
@@ -59,6 +62,26 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
   }, [open, inspection, defaultHiveCode]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+  const [uploading, setUploading] = useState(false);
+
+  const uploadPhotos = async (event) => {
+    const files = [...event.target.files].slice(0, 4);
+    event.target.value = "";
+    if (!files.length) return;
+    setUploading(true);
+    try {
+      const uploaded = [];
+      for (const file of files) {
+        const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
+        uploaded.push(file_uri);
+      }
+      set("photoUris", [...(form.photoUris ?? []), ...uploaded].slice(0, 4));
+    } catch {
+      toast.error("No se pudieron subir las fotos");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const mutation = useMutation({
     mutationFn: async (payload) => {
@@ -103,6 +126,7 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
       queenCells: form.queenCells === "" ? undefined : form.queenCells === "si",
       varroaCount: form.varroaCount === "" ? undefined : Number(form.varroaCount),
       technician: form.technician,
+      photoUris: form.photoUris ?? [],
       notes: form.notes,
     });
   };
@@ -220,6 +244,23 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
           <Input value={form.technician} onChange={(e) => set("technician", e.target.value)} placeholder="Nombre" />
         </Field>
       </div>
+      <Field label="Fotos del cuadro de cría" hint="Hasta 4 imágenes por revisión.">
+        <div className="space-y-2">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            disabled={uploading}
+            onChange={uploadPhotos}
+            className="block w-full text-[12px] file:mr-3 file:rounded-lg file:border-0 file:bg-primary file:px-3 file:py-1.5 file:text-[12px] file:font-semibold file:text-primary-foreground"
+          />
+          {uploading && <p className="text-[11px] text-muted-foreground">Subiendo fotos…</p>}
+          <InspectionPhotos
+            uris={form.photoUris ?? []}
+            onRemove={(uri) => set("photoUris", (form.photoUris ?? []).filter((item) => item !== uri))}
+          />
+        </div>
+      </Field>
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} />
       </Field>

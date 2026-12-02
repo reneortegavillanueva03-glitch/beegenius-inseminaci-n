@@ -67,6 +67,13 @@
       "type": "string",
       "description": "Responsable de la revisi\u00f3n"
     },
+    "photoUris": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Fotos del cuadro de cr\u00eda guardadas en el almacenamiento privado"
+    },
     "notes": {
       "type": "string"
     }

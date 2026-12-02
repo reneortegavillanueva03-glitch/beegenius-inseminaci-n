@@ -193,6 +193,42 @@ export const TEAM_ROLE_OPTIONS = Object.entries(TEAM_ROLE).map(([value, item]) =
   label: item.label,
 }));
 
+export const FINANCE_KIND = {
+  ingreso: { label: "Ingreso", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+  egreso: { label: "Egreso", className: "bg-[hsl(4_70%_95%)] text-[hsl(4_65%_40%)]" },
+};
+
+export const FINANCE_CATEGORY = {
+  reinas: { label: "Venta de reinas" },
+  miel: { label: "Miel" },
+  material_vivo: { label: "Material vivo" },
+  insumos: { label: "Insumos" },
+  alimentacion: { label: "Alimentación" },
+  equipo: { label: "Equipo" },
+  mano_obra: { label: "Mano de obra" },
+  otro: { label: "Otro" },
+};
+
+export const FINANCE_KIND_OPTIONS = Object.entries(FINANCE_KIND).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+export const FINANCE_CATEGORY_OPTIONS = Object.entries(FINANCE_CATEGORY).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+export const INVENTORY_CATEGORY = {
+  equipo: { label: "Equipo" },
+  insumo: { label: "Insumo" },
+};
+
+export const INVENTORY_CATEGORY_OPTIONS = Object.entries(INVENTORY_CATEGORY).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
 export function fmtDate(value) {
   if (!value) return "—";
   const date = new Date(value);

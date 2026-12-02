@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database, History } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database, History, Wallet, Package, FlaskConical } from "lucide-react";
+import { canAccessPath } from "@/lib/permissions";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
@@ -28,6 +29,7 @@ const SECTIONS = [
       { href: "/lineas", label: "Líneas", icon: Hexagon },
       { href: "/reinas-madres", label: "Reinas madres", icon: Award },
       { href: "/seleccion", label: "Selección", icon: Trophy },
+      { href: "/simulador", label: "Simulador de cruces", icon: FlaskConical },
       { href: "/cria", label: "Lotes de cría", icon: Layers },
       { href: "/semen", label: "Banco de semen", icon: Droplet },
       { href: "/tareas", label: "Tareas", icon: ListChecks },
@@ -37,7 +39,14 @@ const SECTIONS = [
   },
   {
     title: "Comercial",
-    items: [{ href: "/pedidos", label: "Pedidos", icon: ShoppingCart }],
+    items: [
+      { href: "/pedidos", label: "Pedidos", icon: ShoppingCart },
+      { href: "/finanzas", label: "Finanzas", icon: Wallet },
+    ],
+  },
+  {
+    title: "Gestión",
+    items: [{ href: "/inventario", label: "Inventario", icon: Package }],
   },
   {
     title: "Administración",
@@ -97,7 +106,10 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
         </div>
 
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-4">
-          {SECTIONS.map((section) => (
+          {SECTIONS.map((section) => {
+            const items = section.items.filter((item) => canAccessPath(item.href, user));
+            if (items.length === 0) return null;
+            return (
             <div key={section.title} className="mb-6">
               <p
                 className={cn(
@@ -108,7 +120,7 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
                 {section.title}
               </p>
               <div className="space-y-1">
-                {section.items.map((item) => {
+                {items.map((item) => {
                   const active = isActive(item.href);
                   const Icon = item.icon;
                   return (
@@ -147,7 +159,8 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
                 })}
               </div>
             </div>
-          ))}
+            );
+          })}
         </nav>
 
         <div className="border-t border-sidebar-border p-3">

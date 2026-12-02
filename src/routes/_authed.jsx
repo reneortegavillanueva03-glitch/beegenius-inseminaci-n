@@ -1,6 +1,9 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
 import AppShell from "@/components/layout/AppShell";
+import AccessDenied from "@/components/common/AccessDenied";
+import { useAuth } from "@/lib/AuthContext";
+import { canAccessPath } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authed")({
   ssr: false,
@@ -10,9 +13,13 @@ export const Route = createFileRoute("/_authed")({
 });
 
 function AuthedLayout() {
+  const { user, isLoadingAuth } = useAuth();
+  const { pathname } = useLocation();
+  const blocked = !isLoadingAuth && !canAccessPath(pathname, user);
+
   return (
     <AppShell>
-      <Outlet />
+      {blocked ? <AccessDenied /> : <Outlet />}
     </AppShell>
   );
 }
