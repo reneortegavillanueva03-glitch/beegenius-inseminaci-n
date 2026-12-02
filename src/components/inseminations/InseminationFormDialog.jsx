@@ -19,6 +19,8 @@ function today() {
   return new Date().toISOString().slice(0, 10);
 }
 
+const norm = (value) => (value ?? "").toString().trim().toLowerCase();
+
 const EMPTY = {
   queenId: "",
   date: today(),
@@ -88,7 +90,9 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     if (!line) return null;
     return computeGeneticHealth({ queens, drones }).lines.find((item) => item.line === line) ?? null;
   }, [queens, drones, selectedQueen?.line]);
-  const criticalLine = lineHealth?.level === "red";
+  // Solo se advierte cuando el cruce es dentro de la misma línea; con otra línea se abre sangre
+  const sameLineCrossing = !!norm(selectedQueen?.line) && norm(selectedQueen?.line) === norm(selectedDrone?.line);
+  const criticalLine = !!selectedDrone && lineHealth?.level === "red" && sameLineCrossing;
 
   // Todos los lotes visibles, con etiqueta de color; los bloqueados no se pueden seleccionar
   const droneOptions = drones.map((drone) => {
@@ -350,7 +354,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       {criticalLine && (
         <div className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
           <p>
-            ADVERTENCIA CRÍTICA: Tu línea {lineHealth.line} ya está en {lineHealth.share}% de consanguinidad. Este cruce
+            ADVERTENCIA CRÍTICA: En tu línea {lineHealth.line} el {lineHealth.share}% de las reinas descienden de la misma
+            madre{lineHealth.dominantMother ? ` (${lineHealth.dominantMother})` : ""}. Este cruce dentro de la misma línea
             empeorará la diversidad. ¿Estás seguro?
           </p>
           {criticalAccepted ? (
@@ -366,6 +371,12 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             </div>
           )}
         </div>
+      )}
+      {!criticalLine && lineHealth?.level === "red" && crossing?.level === "ok" && (
+        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+          Tu línea {lineHealth.line} está concentrada ({lineHealth.share}%), pero este cruce con otra línea ayuda a abrir
+          sangre.
+        </p>
       )}
       {blocked && (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
