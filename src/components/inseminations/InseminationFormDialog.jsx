@@ -75,28 +75,50 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
   const selectedDrone = drones.find((item) => item.code === form.droneCode);
   const crossing = evaluateCrossing({ queen: selectedQueen, drone: selectedDrone });
 
-  // Todos los lotes visibles, con etiqueta de color según el resultado del cruce
+  // Todos los lotes visibles, con etiqueta de color; los bloqueados no se pueden seleccionar
   const droneOptions = drones.map((drone) => {
     const result = evaluateCrossing({ queen: selectedQueen, drone });
     const base = [drone.code, drone.line].filter(Boolean).join(" · ");
-    const className =
-      result?.level === "blocked"
-        ? "text-destructive font-semibold"
-        : result?.level === "warning"
-          ? "text-[hsl(32_70%_28%)] font-semibold"
-          : "text-[hsl(150_45%_26%)] font-semibold";
+    const blocked = result?.level === "blocked";
+    const className = blocked
+      ? "text-destructive font-semibold"
+      : result?.level === "warning"
+        ? "text-[hsl(32_70%_28%)] font-semibold"
+        : "text-[hsl(150_45%_26%)] font-semibold";
     return {
       value: drone.code,
       label: result ? `${base} — ${result.tag}` : base,
       className: result ? className : "",
+      disabled: blocked,
     };
   });
+
+  const queenMother = (selectedQueen?.motherCode ?? "").trim();
+  const droneMother = (selectedDrone?.motherCode ?? "").trim();
+  const mothersEqual =
+    !!queenMother && !!droneMother && queenMother.toLowerCase() === droneMother.toLowerCase();
+  const resultLabel =
+    crossing?.level === "blocked"
+      ? "BLOQUEADO"
+      : crossing?.level === "warning"
+        ? "ADVERTENCIA"
+        : crossing?.level === "ok"
+          ? "APTO"
+          : "—";
+  const resultClass =
+    crossing?.level === "blocked"
+      ? "text-destructive"
+      : crossing?.level === "warning"
+        ? "text-[hsl(32_70%_28%)]"
+        : "text-[hsl(155_45%_24%)]";
 
   const crossingDetails = [
     { label: "Línea de la reina", value: selectedQueen?.line },
     { label: "Línea del zángano", value: selectedDrone?.line },
-    { label: "Madre de la reina", value: selectedQueen?.motherCode },
-    { label: "Madre del zángano", value: selectedDrone?.motherCode },
+    { label: "Madre de la reina", value: queenMother },
+    { label: "Madre del zángano", value: droneMother },
+    { label: "¿Son iguales?", value: mothersEqual ? "SÍ" : "NO" },
+    { label: "Resultado", value: resultLabel, className: resultClass },
   ];
 
   const blocked = crossing?.level === "blocked";
@@ -214,7 +236,12 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             </SelectTrigger>
             <SelectContent>
               {droneOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value} className={option.className}>
+                <SelectItem
+                  key={option.value}
+                  value={option.value}
+                  className={option.className}
+                  disabled={option.disabled}
+                >
                   {option.label}
                 </SelectItem>
               ))}
@@ -224,7 +251,9 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             {crossingDetails.map((item) => (
               <div key={item.label} className="flex items-center justify-between gap-2 text-[11.5px]">
                 <span className="text-muted-foreground">{item.label}</span>
-                <span className="num font-semibold text-foreground/80">{item.value || "—"}</span>
+                <span className={`num font-semibold ${item.className ?? "text-foreground/80"}`}>
+                  {item.value || "—"}
+                </span>
               </div>
             ))}
           </div>

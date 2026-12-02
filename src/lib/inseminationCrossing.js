@@ -18,44 +18,35 @@ export const isUnknownMother = (value) => UNKNOWN_MOTHERS.has(norm(value));
 
 /**
  * Evalúa el cruce entre la reina a inseminar y el lote de zánganos.
- * Solo bloquea cuando la consanguinidad es comprobable con certeza.
+ * Rojo (bloqueado): misma madre comprobada, semen de sus propios hijos o misma colmena de origen.
+ * Amarillo (advertencia): madre de zánganos desconocida o misma línea (solo fijación).
  * Devuelve { level: "blocked" | "warning" | "ok", tag, reason, message } o null si faltan datos.
  */
 export function evaluateCrossing({ queen, drone }) {
   if (!queen || !drone) return null;
 
-  const queenMother = norm(queen.motherCode);
+  const queenMotherRaw = (queen.motherCode ?? "").trim();
+  const droneMotherRaw = (drone.motherCode ?? "").trim();
+  const queenMother = norm(queenMotherRaw);
   const queenCode = norm(queen.code);
   const queenHome = norm(queen.hiveCode || queen.nucCode);
   const droneHome = norm(drone.colony);
-  const droneMother = norm(drone.motherCode);
-  const droneMotherKnown = !isUnknownMother(drone.motherCode);
+  const droneMother = norm(droneMotherRaw);
+  const droneMotherKnown = !isUnknownMother(droneMotherRaw);
 
-  if (queenHome && droneHome && queenHome === droneHome) {
-    return {
-      level: "blocked",
-      tag: "BLOQUEADO POR CONSANGUINIDAD: misma colmena de origen",
-      reason: "Misma colmena de origen",
-      message: "BLOQUEADO POR CONSANGUINIDAD: Misma colmena de origen",
-    };
+  if (queenMother && droneMotherKnown && queenMother === droneMother) {
+    const message = `BLOQUEADO - Son hermanos, misma madre ${droneMotherRaw}`;
+    return { level: "blocked", tag: message, message, reason: "Son hermanos, misma madre" };
   }
 
   if (queenCode && droneMotherKnown && queenCode === droneMother) {
-    return {
-      level: "blocked",
-      tag: "BLOQUEADO POR CONSANGUINIDAD: semen de sus propios hijos",
-      reason: "Semen de sus propios hijos",
-      message: "BLOQUEADO POR CONSANGUINIDAD: Semen de sus propios hijos",
-    };
+    const message = "BLOQUEADO - Semen de sus propios hijos";
+    return { level: "blocked", tag: message, message, reason: "Semen de sus propios hijos" };
   }
 
-  if (queenMother && droneMotherKnown && queenMother === droneMother) {
-    return {
-      level: "blocked",
-      tag: "BLOQUEADO POR CONSANGUINIDAD: hijos de la misma madre",
-      reason: "Hijos de la misma madre",
-      message: "BLOQUEADO POR CONSANGUINIDAD: Son hijos de la misma madre",
-    };
+  if (queenHome && droneHome && queenHome === droneHome) {
+    const message = "BLOQUEADO - Misma colmena de origen";
+    return { level: "blocked", tag: message, message, reason: "Misma colmena de origen" };
   }
 
   if (!droneMotherKnown) {
@@ -74,5 +65,5 @@ export function evaluateCrossing({ queen, drone }) {
     };
   }
 
-  return { level: "ok", tag: "APTO", message: "Cruce APTO" };
+  return { level: "ok", tag: "APTO - Líneas diferentes", message: "Cruce APTO" };
 }
