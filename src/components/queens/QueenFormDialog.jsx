@@ -53,7 +53,7 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
   // Días desde el traslarve hasta cada hito
-  const OFFSETS = { graftDate: 0, cageDate: 11, emergenceDate: 14, layingDate: 20 };
+  const OFFSETS = { graftDate: 0, cageDate: 10, emergenceDate: 12, layingDate: 19 };
 
   const shift = (value, days) => {
     if (!value) return "";
@@ -72,9 +72,9 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
     setForm((prev) => ({
       ...prev,
       graftDate: graft,
-      cageDate: shift(graft, 11),
-      emergenceDate: shift(graft, 14),
-      layingDate: shift(graft, 20),
+      cageDate: shift(graft, 10),
+      emergenceDate: shift(graft, 12),
+      layingDate: shift(graft, 19),
     }));
   };
 
@@ -122,9 +122,9 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
     const dates = form.graftDate
       ? {
           graftDate: form.graftDate,
-          cageDate: shift(form.graftDate, 11),
-          emergenceDate: shift(form.graftDate, 14),
-          layingDate: shift(form.graftDate, 20),
+          cageDate: shift(form.graftDate, 10),
+          emergenceDate: shift(form.graftDate, 12),
+          layingDate: shift(form.graftDate, 19),
         }
       : {};
     mutation.mutate({ ...form, ...dates, code });
