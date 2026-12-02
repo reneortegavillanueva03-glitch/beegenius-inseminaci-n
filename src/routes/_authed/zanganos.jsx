@@ -67,6 +67,20 @@ function DronesPage() {
     },
   });
 
+  const { data: nucs = [] } = useQuery({
+    queryKey: ["nucs"],
+    queryFn: async () => {
+      const page = await base44.entities.MatingNuc.list({ sort: "number", limit: 300 });
+      return page.items;
+    },
+  });
+
+  // Colmenas y núcleos juntos: ambos pueden ser origen de un lote de zánganos
+  const colonies = [
+    ...hives.map((hive) => ({ value: hive.code, label: `${hive.code} - Colmena` })),
+    ...nucs.map((nuc) => ({ value: nuc.number, label: `${nuc.number} - Núcleo` })),
+  ].sort((a, b) => a.value.localeCompare(b.value));
+
   const remove = useMutation({
     mutationFn: (id) => base44.entities.Drone.delete(id),
     onSuccess: () => {
@@ -243,7 +257,7 @@ function DronesPage() {
         </AlertDialogContent>
       </AlertDialog>
 
-      <DroneFormDialog open={dialogOpen} onOpenChange={setDialogOpen} drone={editing} lines={lines} hives={hives} />
+      <DroneFormDialog open={dialogOpen} onOpenChange={setDialogOpen} drone={editing} lines={lines} colonies={colonies} />
 
       <FillMotherDialog open={fillOpen} onOpenChange={setFillOpen} />
     </>

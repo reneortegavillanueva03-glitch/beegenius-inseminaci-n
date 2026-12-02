@@ -38,7 +38,7 @@ const nextDroneCode = (codes) => {
   return `APN-Z${String(next).padStart(3, "0")}`;
 };
 
-export default function DroneFormDialog({ open, onOpenChange, drone, lines = [], hives = [] }) {
+export default function DroneFormDialog({ open, onOpenChange, drone, lines = [], colonies = [] }) {
   const [form, setForm] = useState(EMPTY);
   const queryClient = useQueryClient();
 
@@ -94,6 +94,12 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
     !form.motherCode ||
     queens.some((queen) => queen.code === form.motherCode) ||
     mothers.some((mother) => mother.code === form.motherCode);
+
+  // Colmenas y núcleos con su tipo; se conserva el valor actual aunque ya no exista
+  const colonyOptions =
+    form.colony && !colonies.some((option) => option.value === form.colony)
+      ? [{ value: form.colony, label: form.colony }, ...colonies]
+      : colonies;
 
   const mutation = useMutation({
     mutationFn: (payload) =>
@@ -187,9 +193,9 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Sin colmena</SelectItem>
-              {hives.map((hive) => (
-                <SelectItem key={hive.id} value={hive.code}>
-                  {hive.code}
+              {colonyOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
