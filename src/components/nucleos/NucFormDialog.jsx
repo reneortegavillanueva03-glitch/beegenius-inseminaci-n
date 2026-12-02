@@ -69,6 +69,34 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
     return options;
   }, [places, form.location]);
 
+  const { data: assignments = [], refetch: refetchAssignments } = useQuery({
+    queryKey: ["queen-assignments"],
+    queryFn: async () => {
+      const [hivePage, nucPage] = await Promise.all([
+        base44.entities.Hive.list({ sort: "-created_date", limit: 500 }),
+        base44.entities.MatingNuc.list({ sort: "-created_date", limit: 500 }),
+      ]);
+      return [
+        ...hivePage.items.map((item) => ({ queenCode: item.queenCode, id: item.id, kind: "hive" })),
+        ...nucPage.items.map((item) => ({ queenCode: item.queenCode, id: item.id, kind: "nuc" })),
+      ].filter((item) => item.queenCode);
+    },
+  });
+
+  useEffect(() => {
+    if (open) refetchAssignments();
+  }, [open]);
+
+  // Una reina no puede estar en un núcleo y en una colmena a la vez
+  const assignedElsewhere = new Set(
+    assignments
+      .filter((item) => !(item.kind === "nuc" && item.id === nuc?.id))
+      .map((item) => item.queenCode)
+  );
+  const queenOptions = queens.filter(
+    (queen) => queen.code === form.queenCode || !assignedElsewhere.has(queen.code)
+  );
+
   const mutation = useMutation({
     mutationFn: (payload) =>
       nuc ? base44.entities.MatingNuc.update(nuc.id, payload) : base44.entities.MatingNuc.create(payload),
@@ -164,7 +192,7 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Sin reina</SelectItem>
-              {queens.map((queen) => (
+              {queenOptions.map((queen) => (
                 <SelectItem key={queen.id} value={queen.code}>
                   {queen.code}
                 </SelectItem>
