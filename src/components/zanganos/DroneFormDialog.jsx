@@ -50,6 +50,14 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
     },
   });
 
+  const { data: allDrones = [] } = useQuery({
+    queryKey: ["drones-all"],
+    queryFn: async () => {
+      const page = await base44.entities.Drone.list({ sort: "code", limit: 500 });
+      return page.items;
+    },
+  });
+
   const { data: mothers = [] } = useQuery({
     queryKey: ["mother-queens"],
     queryFn: async () => {
@@ -95,6 +103,16 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
     queens.some((queen) => queen.code === form.motherCode) ||
     mothers.some((mother) => mother.code === form.motherCode);
 
+  // Un lote solo puede estar en un origen: si ya está en una colmena no puede estar en un núcleo
+  const duplicate = allDrones.find(
+    (item) => item.id !== drone?.id && (item.code ?? "").trim().toLowerCase() === form.code.trim().toLowerCase()
+  );
+  const duplicateWarning = duplicate
+    ? `Zángano ya agregado: el código ${duplicate.code} ya está registrado con origen ${
+        duplicate.colony || "sin origen"
+      }. No puede estar en una colmena y en un núcleo a la vez.`
+    : "";
+
   // Colmenas y núcleos con su tipo; se conserva el valor actual aunque ya no exista
   const colonyOptions =
     form.colony && !colonies.some((option) => option.value === form.colony)
@@ -106,6 +124,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       drone ? base44.entities.Drone.update(drone.id, payload) : base44.entities.Drone.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["drones"] });
+      queryClient.invalidateQueries({ queryKey: ["drones-all"] });
       toast.success(drone ? "Zángano actualizado" : "Zángano registrado");
       onOpenChange(false);
     },
@@ -122,6 +141,10 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       toast.error("Selecciona la reina madre de los zánganos");
       return;
     }
+    if (duplicate) {
+      toast.error(duplicateWarning);
+      return;
+    }
     mutation.mutate({ ...form, code: form.code.trim(), viable: isDroneViable(form.emergenceDate) });
   };
 
@@ -133,6 +156,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       description="Zánganos de línea paterna: reina madre, colmena de origen, nacimiento y estado de colecta."
       onSubmit={submit}
       submitting={mutation.isPending}
+      submitDisabled={!!duplicate}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Código *">
@@ -226,6 +250,11 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
           <Input value={isDroneViable(form.emergenceDate) ? "Sí" : "No"} readOnly disabled />
         </Field>
       </div>
+      {duplicate && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
+          {duplicateWarning}
+        </p>
+      )}
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} />
       </Field>
