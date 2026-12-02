@@ -128,10 +128,10 @@ function SemenPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[840px] text-left">
+            <table className="w-full min-w-[920px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Código", "Fecha", "Lote de zánganos", "Línea", "Volumen", "Reinas inseminadas", "Aceptación", ""].map(
+                  {["Código", "Fecha", "Lote de zánganos", "Línea", "Volumen", "Dosis", "Reinas inseminadas", "Aceptación", ""].map(
                     (head, index) => (
                       <th
                         key={head || `col-${index}`}
@@ -156,6 +156,7 @@ function SemenPage() {
                     <td className="num px-5 py-3 text-[12.5px] text-foreground/80">
                       {collection.volume == null ? "—" : `${collection.volume} µl`}
                     </td>
+                    <td className="num px-5 py-3 text-[12.5px] text-foreground/80">{collection.doses ?? "—"}</td>
                     <td className="num px-5 py-3 text-[12.5px] text-foreground/80">{usage.queens}</td>
                     <td className="num px-5 py-3 text-[12.5px] font-semibold text-foreground/80">
                       {usage.acceptance == null ? "—" : `${usage.acceptance}%`}
@@ -171,6 +172,9 @@ function SemenPage() {
                             { label: "Lote de zánganos", value: collection.droneCode },
                             { label: "Línea", value: collection.droneLine },
                             { label: "Volumen (µl)", value: collection.volume },
+                            { label: "Concentración (millones/ml)", value: collection.concentration },
+                            { label: "Motilidad (%)", value: collection.motility },
+                            { label: "Dosis preparadas", value: collection.doses },
                             { label: "Reinas inseminadas", value: usage.queens },
                             {
                               label: "Aceptación",

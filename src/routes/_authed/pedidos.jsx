@@ -9,6 +9,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import OrderFormDialog from "@/components/pedidos/OrderFormDialog";
+import QueenCoverage from "@/components/pedidos/QueenCoverage";
 import { Button } from "@/components/ui/button";
 import { QUEEN_ORDER_STATUS, fmtDate } from "@/lib/labels";
 
@@ -108,7 +109,9 @@ function OrdersPage() {
         </div>
       </div>
 
-      <div className="panel overflow-hidden">
+      <QueenCoverage orders={orders} queens={queens} />
+
+      <div className="panel mt-4 overflow-hidden">
         {isLoading ? (
           <div className="space-y-3 p-6">
             {[0, 1, 2, 3].map((row) => (

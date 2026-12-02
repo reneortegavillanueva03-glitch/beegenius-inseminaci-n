@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus, Trash2, FlaskConical } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Trash2, FlaskConical, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { LAYING, QUEEN_STATUS, RESULT, fmtDate } from "@/lib/labels";
 import { ageMonths, markingForQueen } from "@/lib/queenMarking";
+import { exportQueenCertificate } from "@/lib/queenCertificate";
 
 export const Route = createFileRoute("/_authed/reinas/$queenId")({
   head: () => ({ meta: [{ title: "Ficha de reina · Apiario" }] }),
@@ -87,7 +88,23 @@ function QueenDetailPage() {
     },
   });
 
+  const { data: queens = [] } = useQuery({
+    queryKey: ["queens", "certificado"],
+    queryFn: async () => {
+      const page = await base44.entities.Queen.list({ sort: "code", limit: 500 });
+      return page.items;
+    },
+  });
+
   const marking = markingForQueen(queen);
+
+  const handleCertificate = async () => {
+    try {
+      await exportQueenCertificate({ queen, inseminations, followUps, queens });
+    } catch {
+      toast.error("No se pudo generar el certificado");
+    }
+  };
 
   const remove = useMutation({
     mutationFn: () => base44.entities.Queen.delete(queenId),
@@ -137,6 +154,10 @@ function QueenDetailPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" onClick={handleCertificate}>
+            <FileText className="mr-1.5 h-3.5 w-3.5" />
+            Certificado
+          </Button>
           <Button variant="outline" onClick={() => setEditOpen(true)}>
             <Pencil className="mr-1.5 h-3.5 w-3.5" />
             Editar

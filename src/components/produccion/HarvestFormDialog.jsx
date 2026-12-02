@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -7,6 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
+import { fmtDate } from "@/lib/labels";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -24,12 +25,34 @@ export default function HarvestFormDialog({ open, onOpenChange, defaultHiveCode 
     },
   });
 
+  const { data: treatments = [] } = useQuery({
+    queryKey: ["treatments", "withdrawal"],
+    queryFn: async () => {
+      const page = await base44.entities.Treatment.list({ sort: "-date", limit: 300 });
+      return page.items;
+    },
+  });
+
   useEffect(() => {
     if (!open) return;
     setForm({ ...EMPTY, hiveCode: defaultHiveCode });
   }, [open, defaultHiveCode]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Carencia del último tratamiento aplicado a esa colmena
+  const withdrawal = useMemo(() => {
+    if (!form.hiveCode || !form.date) return null;
+    const relevant = treatments
+      .filter((item) => item.target === form.hiveCode && Number(item.withdrawalDays) > 0 && item.date)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    if (!relevant.length) return null;
+    const last = relevant[0];
+    const limit = new Date(`${last.date}T00:00:00`);
+    limit.setDate(limit.getDate() + Number(last.withdrawalDays));
+    const limitDate = limit.toISOString().slice(0, 10);
+    return { code: last.code, product: last.product, limit: limitDate, blocked: form.date < limitDate };
+  }, [treatments, form.hiveCode, form.date]);
 
   const mutation = useMutation({
     mutationFn: async (payload) => {
@@ -60,6 +83,10 @@ export default function HarvestFormDialog({ open, onOpenChange, defaultHiveCode 
     }
     if (!form.kg || !Number.isFinite(kg) || kg <= 0) {
       toast.error("Indica los kilos cosechados");
+      return;
+    }
+    if (withdrawal?.blocked) {
+      toast.error(`Carencia activa: la miel es segura desde el ${fmtDate(withdrawal.limit)}`);
       return;
     }
     const hive = hives.find((item) => item.code === form.hiveCode);
@@ -112,6 +139,25 @@ export default function HarvestFormDialog({ open, onOpenChange, defaultHiveCode 
           />
         </Field>
       </div>
+
+      {withdrawal && (
+        <div
+          className={`rounded-xl border px-3.5 py-3 text-[12px] leading-relaxed ${
+            withdrawal.blocked
+              ? "border-destructive/40 bg-[hsl(4_70%_96%)] text-[hsl(4_65%_38%)]"
+              : "border-[hsl(var(--honey))]/40 bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]"
+          }`}
+        >
+          {withdrawal.blocked
+            ? `Carencia activa del tratamiento ${withdrawal.code}${
+                withdrawal.product ? ` (${withdrawal.product})` : ""
+              }: no se puede cosechar antes del ${fmtDate(withdrawal.limit)}.`
+            : `El tratamiento ${withdrawal.code} tuvo carencia hasta el ${fmtDate(
+                withdrawal.limit
+              )}. Esta fecha ya es segura para cosechar.`}
+        </div>
+      )}
+
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} />
       </Field>

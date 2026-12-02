@@ -23,6 +23,18 @@
       "type": "number",
       "description": "Volumen colectado en \u00b5l"
     },
+    "concentration": {
+      "type": "number",
+      "description": "Concentraci\u00f3n esperm\u00e1tica en millones por ml"
+    },
+    "motility": {
+      "type": "number",
+      "description": "Motilidad observada en porcentaje"
+    },
+    "doses": {
+      "type": "number",
+      "description": "Dosis preparadas a partir de la colecta"
+    },
     "notes": {
       "type": "string"
     }

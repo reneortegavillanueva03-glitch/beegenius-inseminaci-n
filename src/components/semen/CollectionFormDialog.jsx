@@ -10,7 +10,17 @@ import FormDialog from "@/components/common/FormDialog";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
-const EMPTY = { code: "", date: today(), droneCode: "", droneLine: "", volume: "", notes: "" };
+const EMPTY = {
+  code: "",
+  date: today(),
+  droneCode: "",
+  droneLine: "",
+  volume: "",
+  concentration: "",
+  motility: "",
+  doses: "",
+  notes: "",
+};
 
 export default function CollectionFormDialog({ open, onOpenChange, collection, suggestedCode = "" }) {
   const [form, setForm] = useState(EMPTY);
@@ -34,6 +44,9 @@ export default function CollectionFormDialog({ open, onOpenChange, collection, s
             droneCode: collection.droneCode ?? "",
             droneLine: collection.droneLine ?? "",
             volume: collection.volume ?? "",
+            concentration: collection.concentration ?? "",
+            motility: collection.motility ?? "",
+            doses: collection.doses ?? "",
             notes: collection.notes ?? "",
           }
         : { ...EMPTY, code: suggestedCode }
@@ -76,6 +89,9 @@ export default function CollectionFormDialog({ open, onOpenChange, collection, s
       droneCode: form.droneCode,
       droneLine: form.droneLine,
       volume: form.volume === "" ? undefined : Number(form.volume),
+      concentration: form.concentration === "" ? undefined : Number(form.concentration),
+      motility: form.motility === "" ? undefined : Number(form.motility),
+      doses: form.doses === "" ? undefined : Number(form.doses),
       notes: form.notes,
     });
   };
@@ -120,6 +136,37 @@ export default function CollectionFormDialog({ open, onOpenChange, collection, s
             value={form.volume}
             onChange={(e) => set("volume", e.target.value)}
             placeholder="1.5"
+          />
+        </Field>
+        <Field label="Concentración (millones/ml)" hint="Lectura de cámara de conteo">
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.concentration}
+            onChange={(e) => set("concentration", e.target.value)}
+            placeholder="8.5"
+          />
+        </Field>
+        <Field label="Motilidad (%)" hint="Espermatozoides móviles observados">
+          <Input
+            type="number"
+            step="1"
+            min="0"
+            max="100"
+            value={form.motility}
+            onChange={(e) => set("motility", e.target.value)}
+            placeholder="85"
+          />
+        </Field>
+        <Field label="Dosis preparadas">
+          <Input
+            type="number"
+            step="1"
+            min="0"
+            value={form.doses}
+            onChange={(e) => set("doses", e.target.value)}
+            placeholder="4"
           />
         </Field>
       </div>

@@ -9,6 +9,7 @@ import StatusPanel from "@/components/dashboard/StatusPanel";
 import UpcomingList from "@/components/dashboard/UpcomingList";
 import RecentTable from "@/components/dashboard/RecentTable";
 import GeneticHealthPanel from "@/components/genetic/GeneticHealthPanel";
+import TodayPanel from "@/components/dashboard/TodayPanel";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/")({
@@ -197,6 +198,10 @@ function DashboardPage() {
               icon={ListChecks}
               tone="slate"
             />
+          </div>
+
+          <div className="mt-4">
+            <TodayPanel />
           </div>
 
           <div className="mt-4 grid gap-4 md:grid-cols-3">
