@@ -1,0 +1,46 @@
+{
+  "name": "Recordatorios t\u00e9cnicos",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "recordatorios_tecnicos",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "enviar_resumen": {
+          "call": "invoke_server_route",
+          "with": {
+            "path": "/api/recordatorios",
+            "method": "POST",
+            "body": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Enviar resumen de pendientes",
+            "description": "Tareas, tratamientos, pedidos e insumos"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 7 * * *",
+      "one_time_date": null,
+      "timezone": "America/Lima",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Cada ma\u00f1ana revisa tareas vencidas, tratamientos por aplicar, pedidos atrasados e insumos bajo m\u00ednimo, y env\u00eda un correo con el resumen."
+}

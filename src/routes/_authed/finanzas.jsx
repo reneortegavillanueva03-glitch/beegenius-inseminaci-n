@@ -41,6 +41,29 @@ function FinancePage() {
     },
   });
 
+  // Producción y ventas de la temporada, para leer la rentabilidad junto al rendimiento
+  const { data: harvests = [] } = useQuery({
+    queryKey: ["harvests", year],
+    queryFn: async () => {
+      const page = await base44.entities.Harvest.filter(
+        { date: { $gte: `${year}-01-01`, $lte: `${year}-12-31` } },
+        { limit: 300 }
+      );
+      return page.items;
+    },
+  });
+
+  const { data: orders = [] } = useQuery({
+    queryKey: ["queen-orders", year],
+    queryFn: async () => {
+      const page = await base44.entities.QueenOrder.filter(
+        { status: "entregado", deliveryDate: { $gte: `${year}-01-01`, $lte: `${year}-12-31` } },
+        { limit: 300 }
+      );
+      return page.items;
+    },
+  });
+
   const remove = useMutation({
     mutationFn: (id) => deleteWithAudit(base44.entities.FinanceRecord, id, "Finanzas"),
     onSuccess: () => {
@@ -59,15 +82,26 @@ function FinancePage() {
 
   const byLine = useMemo(() => {
     const map = new Map();
+    const rowFor = (line) => {
+      if (!map.has(line)) map.set(line, { line, income: 0, cost: 0, sold: 0, honey: 0 });
+      return map.get(line);
+    };
     records.forEach((item) => {
-      const key = item.line || "Sin línea";
-      if (!map.has(key)) map.set(key, { line: key, income: 0, cost: 0 });
-      const row = map.get(key);
+      const row = rowFor(item.line || "Sin línea");
       if (item.kind === "ingreso") row.income += Number(item.amount ?? 0);
       else row.cost += Number(item.amount ?? 0);
     });
-    return [...map.values()].sort((a, b) => b.income - b.cost - (a.income - a.cost)).slice(0, 6);
-  }, [records]);
+    orders.forEach((item) => {
+      rowFor(item.line || "Sin línea").sold += Number(item.quantity ?? 0);
+    });
+    harvests.forEach((item) => {
+      rowFor(item.line || "Sin línea").honey += Number(item.kg ?? 0);
+    });
+    return [...map.values()]
+      .filter((row) => row.income || row.cost || row.sold || row.honey)
+      .sort((a, b) => b.income - b.cost - (a.income - a.cost))
+      .slice(0, 8);
+  }, [records, orders, harvests]);
 
   const openNew = () => {
     setEditing(null);
@@ -117,14 +151,16 @@ function FinancePage() {
       {byLine.length > 0 && (
         <div className="panel mt-4 overflow-hidden">
           <div className="border-b px-5 py-4">
-            <h2 className="font-heading text-[15px] font-bold tracking-tight">Margen por línea</h2>
-            <p className="mt-0.5 text-[11.5px] text-muted-foreground">Qué líneas dejan más dinero en la temporada {year}</p>
+            <h2 className="font-heading text-[15px] font-bold tracking-tight">Rentabilidad por línea</h2>
+            <p className="mt-0.5 text-[11.5px] text-muted-foreground">
+              Reinas entregadas, miel cosechada y margen de cada línea en la temporada {year}
+            </p>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[520px] text-left">
+            <table className="w-full min-w-[720px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Línea", "Ingresos", "Costos", "Margen"].map((head) => (
+                  {["Línea", "Reinas vendidas", "Miel (kg)", "Ingresos", "Costos", "Margen"].map((head) => (
                     <th
                       key={head}
                       className="px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
@@ -138,6 +174,10 @@ function FinancePage() {
                 {byLine.map((row) => (
                   <tr key={row.line} className="border-b border-border last:border-0 hover:bg-secondary/40">
                     <td className="px-5 py-3 text-[12.5px] font-medium">{row.line}</td>
+                    <td className="num px-5 py-3 text-[12.5px] text-foreground/80">{row.sold || "—"}</td>
+                    <td className="num px-5 py-3 text-[12.5px] text-foreground/80">
+                      {row.honey ? row.honey.toLocaleString("es-PE", { maximumFractionDigits: 1 }) : "—"}
+                    </td>
                     <td className="num px-5 py-3 text-[12.5px]">{money(row.income)}</td>
                     <td className="num px-5 py-3 text-[12.5px]">{money(row.cost)}</td>
                     <td className="num px-5 py-3 text-[12.5px] font-semibold">

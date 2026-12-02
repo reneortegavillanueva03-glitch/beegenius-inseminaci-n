@@ -81,6 +81,18 @@
       "type": "string",
       "format": "date"
     },
+    "inventoryItemId": {
+      "type": "string",
+      "description": "Insumo de laboratorio descontado del inventario"
+    },
+    "inventoryItemName": {
+      "type": "string",
+      "description": "Nombre del insumo descontado"
+    },
+    "inventoryQty": {
+      "type": "number",
+      "description": "Cantidad de insumo descontada en esta inseminaci\u00f3n"
+    },
     "notes": {
       "type": "string"
     }

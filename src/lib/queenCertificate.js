@@ -1,28 +1,9 @@
 import { LAYING, QUEEN_STATUS, RESULT, fmtDate } from "@/lib/labels";
 import { ageMonths, markingForQueen } from "@/lib/queenMarking";
 import { createPdfReport } from "@/lib/exportPdf";
+import { loadQr, publicQueenUrl } from "@/lib/qr";
 
 const LINK_LABELS = ["Madre", "Abuela", "Bisabuela"];
-const APP_URL = "https://imaginary-bee-gen-pro.base44.app";
-
-// QR de verificación: abre la ficha de trazabilidad de la reina.
-async function loadQr(text) {
-  try {
-    const response = await fetch(
-      `https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=0&data=${encodeURIComponent(text)}`
-    );
-    if (!response.ok) return null;
-    const blob = await response.blob();
-    return await new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => resolve(null);
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return null;
-  }
-}
 
 // Cadena materna de la reina, subiendo hasta tres generaciones.
 function maternalChain(queen, queens) {
@@ -118,8 +99,8 @@ export async function exportQueenCertificate({ queen, inseminations = [], follow
   );
 
   pdf.section("Verificación");
-  const link = queen.id ? `${APP_URL}/reinas/${queen.id}` : "";
-  const qr = link ? await loadQr(link) : null;
+  const link = publicQueenUrl(queen.code);
+  const qr = await loadQr(link, 180);
   if (qr) {
     pdf.image(qr, 96, `Escanea para abrir la ficha de trazabilidad de ${queen.code} y comprobar su genealogía. ${link}`);
   } else {

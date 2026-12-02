@@ -8,6 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { loadQr, publicQueenUrl } from "@/lib/qr";
 
 export const Route = createFileRoute("/_authed/etiquetas")({
   head: () => ({ meta: [{ title: "Etiquetas · Apiario" }] }),
@@ -48,8 +49,13 @@ function LabelsPage() {
   const toggle = (id) =>
     setSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
 
-  const print = () => {
+  const print = async () => {
     const doc = new jsPDF({ unit: "mm", format: "a4" });
+    // En reinas la etiqueta lleva QR a su ficha pública de trazabilidad.
+    const qrs =
+      type === "reinas"
+        ? await Promise.all(selectedRecords.map((item) => loadQr(publicQueenUrl(item.code), 240)))
+        : [];
     let x = 12;
     let y = 14;
     selectedRecords.forEach((item, index) => {
@@ -58,6 +64,7 @@ function LabelsPage() {
         x = 12;
         y = 14;
       }
+      const qr = qrs[index];
       doc.setDrawColor(190);
       doc.roundedRect(x, y, 62, 30, 2, 2);
       doc.setFont("helvetica", "bold");
@@ -65,12 +72,13 @@ function LabelsPage() {
       doc.text(String(item.code || ""), x + 4, y + 9);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(8);
-      doc.text(String(item.detail || "").slice(0, 34), x + 4, y + 16);
+      doc.text(String(item.detail || "").slice(0, qr ? 24 : 34), x + 4, y + 16);
       doc.text(item.date ? `Alta ${item.date}` : "", x + 4, y + 21);
       doc.setFontSize(7);
       doc.setTextColor(130);
-      doc.text("ApiNoah · Inseminación instrumental", x + 4, y + 26);
+      doc.text(qr ? "Escanea para ver la ficha" : "ApiNoah · Inseminación instrumental", x + 4, y + 26);
       doc.setTextColor(0);
+      if (qr) doc.addImage(qr, "PNG", x + 40, y + 5, 18, 18);
       if ((index + 1) % 3 === 0) {
         x = 12;
         y += 34;
@@ -86,7 +94,7 @@ function LabelsPage() {
       <PageHeader
         eyebrow="Gestión"
         title="Etiquetas"
-        description="Hojas de etiquetas con código, línea y fecha para pegar en reinas, núcleos y colmenas."
+        description="Hojas de etiquetas con código, línea y fecha; las de reinas incluyen un QR que abre su ficha pública de trazabilidad."
         actions={
           <Button onClick={print} disabled={selectedRecords.length === 0}>
             <Printer className="mr-1.5 h-4 w-4" />

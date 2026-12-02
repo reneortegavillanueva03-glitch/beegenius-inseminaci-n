@@ -37,6 +37,8 @@ const EMPTY = {
   semenMotility: "",
   technician: "",
   result: "pendiente",
+  inventoryItemId: "",
+  inventoryQty: "1",
   notes: "",
 };
 
@@ -64,6 +66,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             semenMotility: insemination.semenMotility ?? "",
             technician: insemination.technician ?? "",
             result: insemination.result ?? "pendiente",
+            inventoryItemId: insemination.inventoryItemId ?? "",
+            inventoryQty: insemination.inventoryQty ?? "1",
             notes: insemination.notes ?? "",
           }
         : EMPTY
@@ -87,6 +91,19 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       return page.items;
     },
   });
+
+  // Insumos de laboratorio disponibles para descontar del inventario
+  const { data: insumos = [] } = useQuery({
+    queryKey: ["inventory", "insumo"],
+    queryFn: async () => {
+      const page = await base44.entities.InventoryItem.filter(
+        { category: "insumo" },
+        { sort: "name", limit: 200 }
+      );
+      return page.items;
+    },
+  });
+  const selectedInsumo = insumos.find((item) => item.id === form.inventoryItemId);
 
   const { data: users = [] } = useAppUsers();
   const technicianOptions = users.map((user) => ({ value: userLabel(user), label: userLabel(user) }));
@@ -224,11 +241,19 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
           }))
         );
       }
+      // Descuento de insumos: cada inseminación nueva rebaja el stock del insumo usado
+      const used = insumos.find((item) => item.id === payload.inventoryItemId);
+      if (!insemination && used && Number(payload.inventoryQty) > 0) {
+        await base44.entities.InventoryItem.update(used.id, {
+          stock: Math.max(0, Number(used.stock ?? 0) - Number(payload.inventoryQty)),
+        });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inseminations"] });
       queryClient.invalidateQueries({ queryKey: ["queens"] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["inventory"] });
       toast.success(insemination ? "Inseminación actualizada" : "Inseminación registrada");
       onOpenChange(false);
     },
@@ -278,6 +303,9 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       semenMotility: form.semenMotility ? Number(form.semenMotility) : undefined,
       technician: form.technician,
       result: form.result,
+      inventoryItemId: selectedInsumo?.id ?? "",
+      inventoryItemName: selectedInsumo?.name ?? "",
+      inventoryQty: selectedInsumo ? Number(form.inventoryQty) || 0 : undefined,
       notes: form.notes,
     });
   };
@@ -427,6 +455,35 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
               ))}
             </SelectContent>
           </Select>
+        </Field>
+        <Field label="Insumo descontado">
+          <Select
+            value={form.inventoryItemId || "none"}
+            onValueChange={(v) => set("inventoryItemId", v === "none" ? "" : v)}
+            disabled={!!insemination}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Sin descuento" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No descontar</SelectItem>
+              {insumos.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.name} · quedan {item.stock ?? 0} {item.unit ?? ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Cantidad de insumo" hint={selectedInsumo ? `Stock actual: ${selectedInsumo.stock ?? 0} ${selectedInsumo.unit ?? ""}` : "Se rebaja del inventario al registrar"}>
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.inventoryQty}
+            onChange={(e) => set("inventoryQty", e.target.value)}
+            disabled={!selectedInsumo || !!insemination}
+          />
         </Field>
         <Field label="Resultado">
           <Select value={form.result} onValueChange={(v) => set("result", v)}>
