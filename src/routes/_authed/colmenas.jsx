@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { Container, Droplets, MapPin, Pencil, Plus } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Container, Droplets, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import HiveFormDialog from "@/components/colmenas/HiveFormDialog";
 import { Button } from "@/components/ui/button";
 import { HIVE_STATUS, fmtDate } from "@/lib/labels";
@@ -18,6 +20,8 @@ export const Route = createFileRoute("/_authed/colmenas")({
 function HivesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
+  const [deleting, setDeleting] = useState(null);
+  const queryClient = useQueryClient();
 
   const { data: hives = [], isLoading } = useQuery({
     queryKey: ["hives"],
@@ -41,6 +45,17 @@ function HivesPage() {
       const page = await base44.entities.BreedingLine.list({ sort: "name", limit: 100 });
       return page.items;
     },
+  });
+
+  const remove = useMutation({
+    mutationFn: (id) => base44.entities.Hive.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["hives"] });
+      queryClient.invalidateQueries({ queryKey: ["queen-assignments"] });
+      toast.success("Colmena eliminada");
+      setDeleting(null);
+    },
+    onError: () => toast.error("No se pudo eliminar la colmena"),
   });
 
   const openNew = () => {
@@ -99,9 +114,19 @@ function HivesPage() {
                     {hive.location || "Sin ubicación"}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(hive)}>
-                  <Pencil className="h-3.5 w-3.5" />
-                </Button>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(hive)}>
+                    <Pencil className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-muted-foreground"
+                    onClick={() => setDeleting(hive)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
               </div>
 
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -134,6 +159,15 @@ function HivesPage() {
           ))}
         </div>
       )}
+
+      <DeleteConfirmDialog
+        open={!!deleting}
+        onOpenChange={(value) => !value && setDeleting(null)}
+        title={`¿Eliminar la colmena ${deleting?.code ?? ""}?`}
+        description="Se eliminará la colmena del apiario. Su reina queda libre para asignarse a otra colmena o núcleo."
+        busy={remove.isPending}
+        onConfirm={() => remove.mutate(deleting.id)}
+      />
 
       <HiveFormDialog
         open={dialogOpen}
