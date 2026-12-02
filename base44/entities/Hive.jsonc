@@ -18,6 +18,10 @@
       "type": "string",
       "description": "Reina instalada"
     },
+    "previousQueenCode": {
+      "type": "string",
+      "description": "Reina anterior de la colmena, para validar consanguinidad al reemplazarla"
+    },
     "status": {
       "type": "string",
       "enum": [

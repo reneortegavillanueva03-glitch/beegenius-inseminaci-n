@@ -7,8 +7,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
+import { Button } from "@/components/ui/button";
 import { HIVE_STATUS_OPTIONS } from "@/lib/labels";
 import { assignmentMessage, queenAssignment } from "@/lib/queenAssignment";
+import { evaluateQueenAssignment } from "@/lib/assignmentRules";
 
 const EMPTY = {
   code: "",
@@ -24,10 +26,12 @@ const EMPTY = {
 
 export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], lines = [] }) {
   const [form, setForm] = useState(EMPTY);
+  const [warningAccepted, setWarningAccepted] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (open) {
+      setWarningAccepted(false);
       setForm(
         hive
           ? {
@@ -85,21 +89,48 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
     if (open) refetchAssignments();
   }, [open]);
 
-  // Una reina no puede estar en una colmena y en un núcleo a la vez
+  // Reinas que ya están instaladas en otra colmena o núcleo
   const assignedElsewhere = new Set(
     assignments
       .filter((item) => !(item.kind === "hive" && item.id === hive?.id))
       .map((item) => item.queenCode)
   );
+
+  const currentQueenCode = hive?.queenCode ?? "";
+  const changed = form.queenCode !== currentQueenCode;
+
+  // Reina anterior: la instalada hoy y la que quedó guardada en el historial
+  const previousQueens = useMemo(() => {
+    const codes = [currentQueenCode, hive?.previousQueenCode ?? ""].filter(Boolean);
+    return codes.map((code) => queens.find((queen) => queen.code === code)).filter(Boolean);
+  }, [currentQueenCode, hive?.previousQueenCode, queens]);
+
+  const evaluate = (queen) =>
+    evaluateQueenAssignment({
+      queen,
+      previousQueens,
+      assignedElsewhere: assignedElsewhere.has(queen.code),
+    });
+
+  const selectedQueen = queens.find((queen) => queen.code === form.queenCode);
+  const evaluation = changed && selectedQueen ? evaluate(selectedQueen) : null;
+  const blocked = evaluation?.level === "blocked";
+  const pendingWarning = evaluation?.level === "warning" && !warningAccepted;
+
   const queenOptions = queens.filter(
-    (queen) => queen.code === form.queenCode || !assignedElsewhere.has(queen.code)
+    (queen) => queen.code === form.queenCode || evaluate(queen)?.level !== "blocked"
   );
+
+  useEffect(() => {
+    setWarningAccepted(false);
+  }, [form.queenCode]);
 
   const mutation = useMutation({
     mutationFn: (payload) =>
       hive ? base44.entities.Hive.update(hive.id, payload) : base44.entities.Hive.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["hives"] });
+      queryClient.invalidateQueries({ queryKey: ["queen-assignments"] });
       toast.success(hive ? "Colmena actualizada" : "Colmena registrada");
       onOpenChange(false);
     },
@@ -112,6 +143,14 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
       toast.error("El código de la colmena es obligatorio");
       return;
     }
+    if (blocked) {
+      toast.error(evaluation.message);
+      return;
+    }
+    if (pendingWarning) {
+      toast.error("Confirma la advertencia de misma línea");
+      return;
+    }
     const assignment = await queenAssignment(form.queenCode, { hiveId: hive?.id, hiveCode: hive?.code });
     if (assignment) {
       toast.error(assignmentMessage(assignment));
@@ -121,6 +160,7 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
       ...form,
       code: form.code.trim(),
       honeyKg: form.honeyKg === "" ? null : Number(form.honeyKg),
+      previousQueenCode: changed && currentQueenCode ? currentQueenCode : hive?.previousQueenCode ?? "",
     });
   };
 
@@ -132,6 +172,7 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
       description="Colmenas de producción: reina instalada, estado de la colonia y miel acumulada."
       onSubmit={submit}
       submitting={mutation.isPending}
+      submitDisabled={blocked || pendingWarning}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Código *">
@@ -176,6 +217,7 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
               {queenOptions.map((queen) => (
                 <SelectItem key={queen.id} value={queen.code}>
                   {queen.code}
+                  {queen.line ? ` · ${queen.line}` : ""}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -213,6 +255,33 @@ export default function HiveFormDialog({ open, onOpenChange, hive, queens = [], 
           <Input type="date" value={form.lastRevision} onChange={(e) => set("lastRevision", e.target.value)} />
         </Field>
       </div>
+      {blocked && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
+          {evaluation.message}
+        </p>
+      )}
+      {evaluation?.level === "warning" && (
+        <div className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+          <p>{evaluation.message}</p>
+          {warningAccepted ? (
+            <p className="mt-1 font-medium">Advertencia aceptada.</p>
+          ) : (
+            <div className="mt-2 flex gap-2">
+              <Button type="button" size="sm" onClick={() => setWarningAccepted(true)}>
+                Sí
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => set("queenCode", currentQueenCode)}>
+                No
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {evaluation?.level === "ok" && (
+        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+          {evaluation.message}
+        </p>
+      )}
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} />
       </Field>

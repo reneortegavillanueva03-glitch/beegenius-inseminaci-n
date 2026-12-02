@@ -7,12 +7,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
+import { Button } from "@/components/ui/button";
 import { NUC_STATUS_OPTIONS, NUC_TYPE_OPTIONS } from "@/lib/labels";
 import { assignmentMessage, queenAssignment } from "@/lib/queenAssignment";
+import { evaluateQueenAssignment } from "@/lib/assignmentRules";
 
 const EMPTY = {
   number: "",
   location: "",
+  originHive: "",
   type: "fecundacion",
   status: "libre",
   queenCode: "",
@@ -25,15 +28,18 @@ const EMPTY = {
 
 export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], lines = [] }) {
   const [form, setForm] = useState(EMPTY);
+  const [warningAccepted, setWarningAccepted] = useState(false);
   const queryClient = useQueryClient();
 
   useEffect(() => {
     if (open) {
+      setWarningAccepted(false);
       setForm(
         nuc
           ? {
               number: nuc.number ?? "",
               location: nuc.location ?? "",
+              originHive: nuc.originHive ?? "",
               type: nuc.type ?? "fecundacion",
               status: nuc.status ?? "libre",
               queenCode: nuc.queenCode ?? "",
@@ -69,6 +75,14 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
     return options;
   }, [places, form.location]);
 
+  const { data: hives = [] } = useQuery({
+    queryKey: ["hives"],
+    queryFn: async () => {
+      const page = await base44.entities.Hive.list({ sort: "code", limit: 300 });
+      return page.items;
+    },
+  });
+
   const { data: assignments = [], refetch: refetchAssignments } = useQuery({
     queryKey: ["queen-assignments"],
     queryFn: async () => {
@@ -87,21 +101,50 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
     if (open) refetchAssignments();
   }, [open]);
 
-  // Una reina no puede estar en un núcleo y en una colmena a la vez
+  // Reinas que ya están instaladas en otra colmena o núcleo
   const assignedElsewhere = new Set(
     assignments
       .filter((item) => !(item.kind === "nuc" && item.id === nuc?.id))
       .map((item) => item.queenCode)
   );
+
+  const currentQueenCode = nuc?.queenCode ?? "";
+  const changed = form.queenCode !== currentQueenCode;
+  const originHiveQueenCode = hives.find((hive) => hive.code === form.originHive)?.queenCode ?? "";
+
+  // Reina anterior: la asignada hoy y la que quedó guardada en el historial
+  const previousQueens = useMemo(() => {
+    const codes = [currentQueenCode, nuc?.previousQueenCode ?? ""].filter(Boolean);
+    return codes.map((code) => queens.find((queen) => queen.code === code)).filter(Boolean);
+  }, [currentQueenCode, nuc?.previousQueenCode, queens]);
+
+  const evaluate = (queen) =>
+    evaluateQueenAssignment({
+      queen,
+      previousQueens,
+      originHiveQueenCode,
+      assignedElsewhere: assignedElsewhere.has(queen.code),
+    });
+
+  const selectedQueen = queens.find((queen) => queen.code === form.queenCode);
+  const evaluation = changed && selectedQueen ? evaluate(selectedQueen) : null;
+  const blocked = evaluation?.level === "blocked";
+  const pendingWarning = evaluation?.level === "warning" && !warningAccepted;
+
   const queenOptions = queens.filter(
-    (queen) => queen.code === form.queenCode || !assignedElsewhere.has(queen.code)
+    (queen) => queen.code === form.queenCode || evaluate(queen)?.level !== "blocked"
   );
+
+  useEffect(() => {
+    setWarningAccepted(false);
+  }, [form.queenCode]);
 
   const mutation = useMutation({
     mutationFn: (payload) =>
       nuc ? base44.entities.MatingNuc.update(nuc.id, payload) : base44.entities.MatingNuc.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["nucs"] });
+      queryClient.invalidateQueries({ queryKey: ["queen-assignments"] });
       toast.success(nuc ? "Núcleo actualizado" : "Núcleo registrado");
       onOpenChange(false);
     },
@@ -114,6 +157,14 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
       toast.error("El número del núcleo es obligatorio");
       return;
     }
+    if (blocked) {
+      toast.error(evaluation.message);
+      return;
+    }
+    if (pendingWarning) {
+      toast.error("Confirma la advertencia de misma línea");
+      return;
+    }
     const assignment = await queenAssignment(form.queenCode, { nucId: nuc?.id, nucCode: nuc?.number });
     if (assignment) {
       toast.error(assignmentMessage(assignment));
@@ -123,6 +174,7 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
       ...form,
       number: form.number.trim(),
       honeyKg: form.honeyKg === "" ? null : Number(form.honeyKg),
+      previousQueenCode: changed && currentQueenCode ? currentQueenCode : nuc?.previousQueenCode ?? "",
     });
   };
 
@@ -134,6 +186,7 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
       description="Núcleos de fecundación, bancos de reinas y colonias de cría."
       onSubmit={submit}
       submitting={mutation.isPending}
+      submitDisabled={blocked || pendingWarning}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Número *">
@@ -195,6 +248,22 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
               {queenOptions.map((queen) => (
                 <SelectItem key={queen.id} value={queen.code}>
                   {queen.code}
+                  {queen.line ? ` · ${queen.line}` : ""}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Colmena de origen">
+          <Select value={form.originHive || "none"} onValueChange={(v) => set("originHive", v === "none" ? "" : v)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Sin colmena" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin colmena</SelectItem>
+              {hives.map((hive) => (
+                <SelectItem key={hive.id} value={hive.code}>
+                  {hive.code}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -232,6 +301,33 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
           <Input type="date" value={form.lastRevision} onChange={(e) => set("lastRevision", e.target.value)} />
         </Field>
       </div>
+      {blocked && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
+          {evaluation.message}
+        </p>
+      )}
+      {evaluation?.level === "warning" && (
+        <div className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+          <p>{evaluation.message}</p>
+          {warningAccepted ? (
+            <p className="mt-1 font-medium">Advertencia aceptada.</p>
+          ) : (
+            <div className="mt-2 flex gap-2">
+              <Button type="button" size="sm" onClick={() => setWarningAccepted(true)}>
+                Sí
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={() => set("queenCode", currentQueenCode)}>
+                No
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
+      {evaluation?.level === "ok" && (
+        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+          {evaluation.message}
+        </p>
+      )}
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} />
       </Field>

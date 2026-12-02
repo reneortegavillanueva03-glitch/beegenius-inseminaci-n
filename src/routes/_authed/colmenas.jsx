@@ -157,6 +157,10 @@ function HivesPage() {
                 </>
               )}
               <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
+                <span className="text-muted-foreground">Reina anterior</span>
+                <span className="num text-foreground/80">{hive.previousQueenCode || "—"}</span>
+              </div>
+              <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
                 <span className="flex items-center gap-1 text-muted-foreground">
                   <Droplets className="h-3 w-3" />
                   Miel
