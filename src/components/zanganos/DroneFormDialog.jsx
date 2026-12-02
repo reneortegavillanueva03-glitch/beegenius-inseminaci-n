@@ -68,6 +68,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
 
   useEffect(() => {
     if (!open) return;
+    queryClient.invalidateQueries({ queryKey: ["drones-all"] });
     if (drone) {
       setForm({
         code: drone.code ?? "",
@@ -103,15 +104,21 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
     queens.some((queen) => queen.code === form.motherCode) ||
     mothers.some((mother) => mother.code === form.motherCode);
 
-  // Un lote solo puede estar en un origen: si ya está en una colmena no puede estar en un núcleo
-  const duplicate = allDrones.find(
-    (item) => item.id !== drone?.id && (item.code ?? "").trim().toLowerCase() === form.code.trim().toLowerCase()
+  const others = allDrones.filter((item) => item.id !== drone?.id);
+
+  // Un lote solo puede estar en un origen: si ya está en una colmena no puede estar en otra
+  const duplicate = others.find(
+    (item) => (item.code ?? "").trim().toLowerCase() === form.code.trim().toLowerCase()
   );
-  const duplicateWarning = duplicate
-    ? `Zángano ya agregado: el código ${duplicate.code} ya está registrado con origen ${
-        duplicate.colony || "sin origen"
-      }. No puede estar en una colmena y en un núcleo a la vez.`
-    : "";
+  const originOwner = form.colony
+    ? others.find((item) => (item.colony ?? "").trim().toLowerCase() === form.colony.trim().toLowerCase())
+    : null;
+  const blocked = !!duplicate || !!originOwner;
+  const blockWarning = duplicate
+    ? `Zángano ya agregado: el código ${duplicate.code} ya está registrado con origen ${duplicate.colony || "sin origen"}.`
+    : originOwner
+      ? `Origen ya agregado: ${form.colony} ya es el origen del lote ${originOwner.code}. Una colmena o núcleo no puede tener dos lotes de zánganos.`
+      : "";
 
   // Colmenas y núcleos con su tipo; se conserva el valor actual aunque ya no exista
   const colonyOptions =
@@ -141,8 +148,8 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       toast.error("Selecciona la reina madre de los zánganos");
       return;
     }
-    if (duplicate) {
-      toast.error(duplicateWarning);
+    if (blocked) {
+      toast.error(blockWarning);
       return;
     }
     mutation.mutate({ ...form, code: form.code.trim(), viable: isDroneViable(form.emergenceDate) });
@@ -156,7 +163,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       description="Zánganos de línea paterna: reina madre, colmena de origen, nacimiento y estado de colecta."
       onSubmit={submit}
       submitting={mutation.isPending}
-      submitDisabled={!!duplicate}
+      submitDisabled={blocked}
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Código *">
@@ -217,11 +224,17 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">Sin colmena</SelectItem>
-              {colonyOptions.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
+              {colonyOptions.map((option) => {
+                const owner = others.find(
+                  (item) => (item.colony ?? "").trim().toLowerCase() === option.value.trim().toLowerCase()
+                );
+                return (
+                  <SelectItem key={option.value} value={option.value} disabled={!!owner}>
+                    {option.label}
+                    {owner ? ` · lote ${owner.code}` : ""}
+                  </SelectItem>
+                );
+              })}
             </SelectContent>
           </Select>
         </Field>
@@ -250,9 +263,9 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
           <Input value={isDroneViable(form.emergenceDate) ? "Sí" : "No"} readOnly disabled />
         </Field>
       </div>
-      {duplicate && (
+      {blocked && (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-[11.5px] font-semibold text-destructive">
-          {duplicateWarning}
+          {blockWarning}
         </p>
       )}
       <Field label="Notas">
