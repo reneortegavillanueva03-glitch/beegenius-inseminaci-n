@@ -33,6 +33,11 @@
       ],
       "default": "disponible"
     },
+    "viable": {
+      "type": "boolean",
+      "default": false,
+      "description": "Z\u00e1ngano viable para colecta de semen; se habilita cuando el nacimiento es 15 d\u00edas antes de hoy"
+    },
     "notes": {
       "type": "string"
     }

@@ -147,7 +147,7 @@ function DronesPage() {
             <table className="w-full min-w-[720px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Código", "Línea", "Colmena", "Nacimiento", "Estado", ""].map((head, index) => (
+                  {["Código", "Línea", "Colmena", "Nacimiento", "Viable", "Estado", ""].map((head, index) => (
                     <th
                       key={head || `col-${index}`}
                       className="px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
@@ -167,6 +167,9 @@ function DronesPage() {
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{drone.line || "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{drone.colony || "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(drone.emergenceDate)}</td>
+                    <td className="px-5 py-3 text-[12.5px] font-medium text-foreground/80">
+                      {drone.viable ? "Sí" : "No"}
+                    </td>
                     <td className="px-5 py-3">
                       <StatusBadge value={drone.status} map={DRONE_STATUS} />
                     </td>
