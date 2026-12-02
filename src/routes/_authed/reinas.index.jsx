@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Crown, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
@@ -58,7 +59,7 @@ function QueensPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.Queen.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.Queen, id, "Reinas"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["queens"] });
       toast.success("Reina eliminada");

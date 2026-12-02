@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { MapPin, Pencil, Plus, Trash2, User } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
@@ -33,7 +34,7 @@ function ApiariesPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.Apiary.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.Apiary, id, "Apiarios"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["apiaries"] });
       toast.success("Apiario eliminado");

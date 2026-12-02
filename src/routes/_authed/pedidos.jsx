@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
@@ -41,7 +42,7 @@ function OrdersPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.QueenOrder.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.QueenOrder, id, "Pedidos"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["queen-orders"] });
       toast.success("Pedido eliminado");

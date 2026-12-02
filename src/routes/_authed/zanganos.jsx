@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bug, ListChecks, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
@@ -82,7 +83,7 @@ function DronesPage() {
   ].sort((a, b) => a.value.localeCompare(b.value));
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.Drone.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.Drone, id, "Zánganos"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["drones"] });
       toast.success("Zángano eliminado");

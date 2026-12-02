@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hexagon, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
@@ -31,7 +32,7 @@ function LinesPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.BreedingLine.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.BreedingLine, id, "Líneas"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["lines"] });
       toast.success("Línea eliminada");

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Container, Droplets, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
@@ -51,7 +52,7 @@ function HivesPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.Hive.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.Hive, id, "Colmenas"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["hives"] });
       queryClient.invalidateQueries({ queryKey: ["queen-assignments"] });

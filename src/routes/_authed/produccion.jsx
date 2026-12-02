@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Droplets, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
@@ -30,7 +31,7 @@ function HarvestsPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.Harvest.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.Harvest, id, "Cosechas"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["harvests"] });
       toast.success("Cosecha eliminada");

@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Hexagon, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteWithAudit } from "@/lib/audit";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
@@ -48,7 +49,7 @@ function BatchesPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => base44.entities.BreedingBatch.delete(id),
+    mutationFn: (id) => deleteWithAudit(base44.entities.BreedingBatch, id, "Lotes de cría"),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["batches"] });
       toast.success("Lote eliminado");
