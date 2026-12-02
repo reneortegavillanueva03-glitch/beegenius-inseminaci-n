@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, ChevronLeft, ChevronRight, Settings as SettingsIcon } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
@@ -41,6 +41,7 @@ const SECTIONS = [
 
 export default function Sidebar({ open, onOpen, onClose, collapsed = false, onToggleCollapse }) {
   const [hoverOpened, setHoverOpened] = useState(false);
+  const hoverTimer = useRef(null);
   const { pathname } = useLocation();
   const { user, logout } = useAuth();
   const { data: settings } = useAppSettings();
@@ -49,26 +50,35 @@ export default function Sidebar({ open, onOpen, onClose, collapsed = false, onTo
 
   const isActive = (href) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
+  // El menú aparece al pasar el mouse por el borde izquierdo y se oculta al retirarlo
+  const openOnHover = () => {
+    clearTimeout(hoverTimer.current);
+    if (open) return;
+    setHoverOpened(true);
+    onOpen();
+  };
+
+  const closeOnHover = () => {
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => {
+      setHoverOpened(false);
+      onClose();
+    }, 200);
+  };
+
   return (
     <>
       {!open && (
         <div
           aria-hidden="true"
-          className="fixed inset-y-0 left-0 z-40 w-3 lg:hidden"
-          onMouseOver={() => {
-            setHoverOpened(true);
-            onOpen();
-          }}
+          className="fixed inset-y-0 left-0 z-40 w-4 lg:hidden"
+          onMouseOver={openOnHover}
         />
       )}
       {open && !hoverOpened && <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={onClose} />}
       <aside
-        onMouseOut={(event) => {
-          if (hoverOpened && !event.currentTarget.contains(event.relatedTarget)) {
-            setHoverOpened(false);
-            onClose();
-          }
-        }}
+        onMouseEnter={openOnHover}
+        onMouseLeave={closeOnHover}
         className={cn(
           "fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col bg-sidebar text-sidebar-foreground transition-all duration-300 lg:translate-x-0",
           collapsed && "lg:w-[76px]",
