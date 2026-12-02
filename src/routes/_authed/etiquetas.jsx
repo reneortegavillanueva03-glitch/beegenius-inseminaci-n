@@ -8,7 +8,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { loadQr, publicQueenUrl } from "@/lib/qr";
+import { appUrl, loadQr, publicQueenUrl } from "@/lib/qr";
 
 export const Route = createFileRoute("/_authed/etiquetas")({
   head: () => ({ meta: [{ title: "Etiquetas · Apiario" }] }),
@@ -51,11 +51,13 @@ function LabelsPage() {
 
   const print = async () => {
     const doc = new jsPDF({ unit: "mm", format: "a4" });
-    // En reinas la etiqueta lleva QR a su ficha pública de trazabilidad.
-    const qrs =
-      type === "reinas"
-        ? await Promise.all(selectedRecords.map((item) => loadQr(publicQueenUrl(item.code), 240)))
-        : [];
+    // Todas las etiquetas llevan QR: reinas a su ficha pública, colmenas y núcleos a su registro.
+    const qrTarget = (item) => {
+      if (type === "reinas") return publicQueenUrl(item.code);
+      if (type === "colmenas") return appUrl(`/colmenas/${item.id}`);
+      return appUrl("/nucleos");
+    };
+    const qrs = await Promise.all(selectedRecords.map((item) => loadQr(qrTarget(item), 240)));
     let x = 12;
     let y = 14;
     selectedRecords.forEach((item, index) => {
@@ -76,7 +78,7 @@ function LabelsPage() {
       doc.text(item.date ? `Alta ${item.date}` : "", x + 4, y + 21);
       doc.setFontSize(7);
       doc.setTextColor(130);
-      doc.text(qr ? "Escanea para ver la ficha" : "ApiNoah · Inseminación instrumental", x + 4, y + 26);
+      doc.text(qr ? "Escanea para abrir el registro" : "ApiNoah · Inseminación instrumental", x + 4, y + 26);
       doc.setTextColor(0);
       if (qr) doc.addImage(qr, "PNG", x + 40, y + 5, 18, 18);
       if ((index + 1) % 3 === 0) {
@@ -94,7 +96,7 @@ function LabelsPage() {
       <PageHeader
         eyebrow="Gestión"
         title="Etiquetas"
-        description="Hojas de etiquetas con código, línea y fecha; las de reinas incluyen un QR que abre su ficha pública de trazabilidad."
+        description="Hojas de etiquetas con código, línea, fecha y QR: las de reinas abren su ficha pública de trazabilidad, y las de colmenas y núcleos su registro en el sistema."
         actions={
           <Button onClick={print} disabled={selectedRecords.length === 0}>
             <Printer className="mr-1.5 h-4 w-4" />

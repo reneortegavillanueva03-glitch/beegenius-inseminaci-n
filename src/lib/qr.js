@@ -24,3 +24,9 @@ export function publicQueenUrl(code) {
   const origin = typeof window === "undefined" ? "" : window.location.origin;
   return `${origin}/reina/${encodeURIComponent(code)}`;
 }
+
+// Enlace a una ruta interna del sistema, para el QR de las etiquetas de colmenas y núcleos.
+export function appUrl(path) {
+  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  return `${origin}${path}`;
+}
