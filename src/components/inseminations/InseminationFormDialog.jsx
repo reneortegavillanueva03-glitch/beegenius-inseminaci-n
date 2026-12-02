@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { evaluateCrossing } from "@/lib/inseminationCrossing";
 import { computeGeneticHealth } from "@/lib/geneticHealth";
 import { exportInseminationPdf } from "@/lib/inseminationPdf";
-import { RESULT_OPTIONS } from "@/lib/labels";
+import { DRONE_TYPE, RESULT_OPTIONS } from "@/lib/labels";
 import useAppUsers, { userLabel } from "@/lib/useAppUsers";
 
 function today() {
@@ -128,6 +128,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         : "text-[hsl(155_45%_24%)]";
 
   const crossingDetails = [
+    { label: "Tipo de la reina", value: DRONE_TYPE[selectedQueen?.type]?.label },
+    { label: "Tipo del zángano", value: DRONE_TYPE[selectedDrone?.type]?.label },
     { label: "Línea de la reina", value: selectedQueen?.line },
     { label: "Línea del zángano", value: selectedDrone?.line },
     { label: "Madre de la reina", value: queenMother },

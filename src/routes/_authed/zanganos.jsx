@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { DRONE_STATUS, DRONE_STATUS_OPTIONS, fmtDate } from "@/lib/labels";
+import { DRONE_STATUS, DRONE_STATUS_OPTIONS, DRONE_TYPE, fmtDate } from "@/lib/labels";
 import { isDroneViable } from "@/lib/droneViability";
 
 export const Route = createFileRoute("/_authed/zanganos")({
@@ -168,10 +168,10 @@ function DronesPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left">
+            <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Código", "Línea", "Colmena", "Nacimiento", "Viable", "Estado", ""].map((head, index) => (
+                  {["Código", "Línea", "Tipo", "Colmena", "Nacimiento", "Viable", "Estado", ""].map((head, index) => (
                     <th
                       key={head || `col-${index}`}
                       className="px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
@@ -189,6 +189,9 @@ function DronesPage() {
                   >
                     <td className="num px-5 py-3 text-[12.5px] font-semibold text-foreground">{drone.code}</td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{drone.line || "—"}</td>
+                    <td className="px-5 py-3">
+                      <StatusBadge value={drone.type} map={DRONE_TYPE} />
+                    </td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{drone.colony || "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(drone.emergenceDate)}</td>
                     <td className="px-5 py-3 text-[12.5px] font-medium text-foreground/80">
@@ -205,6 +208,7 @@ function DronesPage() {
                           rows={[
                             { label: "Código", value: drone.code },
                             { label: "Línea", value: drone.line },
+                            { label: "Tipo", value: DRONE_TYPE[drone.type]?.label },
                             { label: "Reina madre", value: drone.motherCode },
                             { label: "Colmena de origen", value: drone.colony },
                             { label: "Nacimiento", value: fmtDate(drone.emergenceDate) },

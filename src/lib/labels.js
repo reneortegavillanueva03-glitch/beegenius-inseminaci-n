@@ -58,6 +58,17 @@ export const DRONE_STATUS_OPTIONS = Object.entries(DRONE_STATUS).map(([value, it
   label: item.label,
 }));
 
+export const DRONE_TYPE = {
+  rubio: { label: "Rubio", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  negro: { label: "Negro", className: "bg-secondary text-foreground/70" },
+  rayado: { label: "Rayado", className: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]" },
+};
+
+export const DRONE_TYPE_OPTIONS = Object.entries(DRONE_TYPE).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
 export const HIVE_STATUS = {
   activa: { label: "Activa", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
   en_revision: { label: "En revisión", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },

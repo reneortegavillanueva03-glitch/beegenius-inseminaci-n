@@ -8,11 +8,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
-import { QUEEN_STATUS_OPTIONS } from "@/lib/labels";
+import { QUEEN_STATUS_OPTIONS, DRONE_TYPE_OPTIONS } from "@/lib/labels";
 
 const EMPTY = {
   code: "",
   line: "",
+  type: "",
   apiary: "",
   status: "virgen",
   emergenceDate: "",
@@ -35,6 +36,7 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
           ? {
               code: queen.code ?? "",
               line: queen.line ?? "",
+              type: queen.type ?? "",
               apiary: queen.apiary ?? "",
               status: queen.status ?? "virgen",
               emergenceDate: queen.emergenceDate ?? "",
@@ -167,6 +169,21 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
               {apiaries.map((apiary) => (
                 <SelectItem key={apiary.id} value={apiary.code || apiary.name}>
                   {apiary.code ? `${apiary.code} · ${apiary.name}` : apiary.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Tipo">
+          <Select value={form.type || "none"} onValueChange={(v) => set("type", v === "none" ? "" : v)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona tipo" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin tipo</SelectItem>
+              {DRONE_TYPE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>

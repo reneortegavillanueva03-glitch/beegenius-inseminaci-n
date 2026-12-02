@@ -14,7 +14,7 @@ import GeneticHealthPanel from "@/components/genetic/GeneticHealthPanel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { QUEEN_STATUS, QUEEN_STATUS_OPTIONS, fmtDate } from "@/lib/labels";
+import { QUEEN_STATUS, QUEEN_STATUS_OPTIONS, DRONE_TYPE, fmtDate } from "@/lib/labels";
 
 export const Route = createFileRoute("/_authed/reinas/")({
   head: () => ({ meta: [{ title: "Reinas · Apiario" }] }),
@@ -179,6 +179,7 @@ function QueensPage() {
                           rows={[
                             { label: "Código", value: queen.code },
                             { label: "Línea", value: queen.line },
+                            { label: "Tipo", value: DRONE_TYPE[queen.type]?.label },
                             { label: "Estado", value: QUEEN_STATUS[queen.status]?.label ?? queen.status },
                             { label: "Apiario", value: queen.apiary },
                             { label: "Reina madre", value: queen.motherCode },

@@ -1,5 +1,7 @@
 const norm = (value) => (value ?? "").toString().trim().toLowerCase();
 
+const TYPE_LABEL = { rubio: "Rubio", negro: "Negro", rayado: "Rayado" };
+
 const UNKNOWN_MOTHERS = new Set([
   "",
   "desconocida",
@@ -33,6 +35,15 @@ export function evaluateCrossing({ queen, drone }) {
   const droneHome = norm(drone.colony);
   const droneMother = norm(droneMotherRaw);
   const droneMotherKnown = !isUnknownMother(droneMotherRaw);
+
+  const queenType = norm(queen.type);
+  const droneType = norm(drone.type);
+  if (queenType && droneType && queenType !== droneType) {
+    const message = `BLOQUEADO - Tipo distinto: reina ${TYPE_LABEL[queenType] ?? queenType}, zánganos ${
+      TYPE_LABEL[droneType] ?? droneType
+    }. Solo se insemina con zánganos del mismo tipo`;
+    return { level: "blocked", tag: message, message, reason: "Tipo distinto" };
+  }
 
   if (queenMother && droneMotherKnown && queenMother === droneMother) {
     const message = `BLOQUEADO - Son hermanos, misma madre ${droneMotherRaw}`;

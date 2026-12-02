@@ -10,6 +10,20 @@
       "type": "string",
       "description": "L\u00ednea de cr\u00eda"
     },
+    "type": {
+      "type": "string",
+      "enum": [
+        "rubio",
+        "negro",
+        "rayado"
+      ],
+      "enumColors": [
+        "yellow",
+        "gray",
+        "blue"
+      ],
+      "description": "Tipo de la reina: rubio, negro o rayado. Solo se insemina con z\u00e1nganos de su mismo tipo"
+    },
     "apiary": {
       "type": "string",
       "description": "Apiario donde est\u00e1 la reina"

@@ -15,12 +15,13 @@ import {
 } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
-import { DRONE_STATUS_OPTIONS } from "@/lib/labels";
+import { DRONE_STATUS_OPTIONS, DRONE_TYPE_OPTIONS } from "@/lib/labels";
 import { isDroneViable } from "@/lib/droneViability";
 
 const EMPTY = {
   code: "",
   line: "",
+  type: "",
   motherCode: "",
   colony: "",
   emergenceDate: "",
@@ -73,6 +74,7 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       setForm({
         code: drone.code ?? "",
         line: drone.line ?? "",
+        type: drone.type ?? "",
         motherCode: drone.motherCode ?? "",
         colony: drone.colony ?? "",
         emergenceDate: drone.emergenceDate ?? "",
@@ -144,6 +146,10 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
       toast.error("El código del zángano es obligatorio");
       return;
     }
+    if (!form.type) {
+      toast.error("Selecciona el tipo de zángano");
+      return;
+    }
     if (!form.motherCode) {
       toast.error("Selecciona la reina madre de los zánganos");
       return;
@@ -179,6 +185,20 @@ export default function DroneFormDialog({ open, onOpenChange, drone, lines = [],
               {lines.map((line) => (
                 <SelectItem key={line.id} value={line.code || line.name}>
                   {line.code ? `${line.code} · ${line.name}` : line.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Tipo *">
+          <Select value={form.type || undefined} onValueChange={(v) => set("type", v)}>
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona tipo" />
+            </SelectTrigger>
+            <SelectContent>
+              {DRONE_TYPE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
                 </SelectItem>
               ))}
             </SelectContent>
