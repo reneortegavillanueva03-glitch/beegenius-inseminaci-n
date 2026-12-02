@@ -71,6 +71,11 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     technicianOptions.unshift({ value: form.technician, label: form.technician });
   }
 
+  // Una reina ya inseminada no se puede volver a inseminar: no aparece en el selector
+  const availableQueens = queens.filter(
+    (queen) => queen.id === form.queenId || !["inseminada", "en_postura"].includes(queen.status)
+  );
+
   const selectedQueen = queens.find((item) => item.id === form.queenId);
   const selectedDrone = drones.find((item) => item.code === form.droneCode);
   const crossing = evaluateCrossing({ queen: selectedQueen, drone: selectedDrone });
@@ -171,6 +176,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       toast.error("Selecciona la reina inseminada");
       return;
     }
+    if (!insemination && ["inseminada", "en_postura"].includes(queen.status)) {
+      toast.error("Esa reina ya está inseminada");
+      return;
+    }
     if (!selectedDrone) {
       toast.error("Selecciona el lote de zánganos");
       return;
@@ -217,7 +226,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
               <SelectValue placeholder="Selecciona una reina" />
             </SelectTrigger>
             <SelectContent>
-              {queens.map((queen) => (
+              {availableQueens.map((queen) => (
                 <SelectItem key={queen.id} value={queen.id}>
                   {queen.code}
                   {queen.line ? ` · ${queen.line}` : ""}
