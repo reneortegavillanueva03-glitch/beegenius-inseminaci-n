@@ -8,6 +8,7 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import QueenFormDialog from "@/components/queens/QueenFormDialog";
 import FollowUpDialog from "@/components/queens/FollowUpDialog";
+import QueenInseminationPanel from "@/components/queens/QueenInseminationPanel";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -166,33 +167,37 @@ function QueenDetailPage() {
           )}
         </div>
 
-        <div className="panel p-5">
-          <h2 className="font-heading text-[15px] font-bold tracking-tight">Revisiones</h2>
-          {followUps.length === 0 ? (
-            <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
-              Sin revisiones registradas. Anota la aceptación y la postura a los 3, 7 y 14 días.
-            </p>
-          ) : (
-            <ol className="mt-4 space-y-4">
-              {followUps.map((item) => (
-                <li key={item.id} className="relative border-l border-border pl-4">
-                  <span className="absolute -left-[3px] top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-[12.5px] font-semibold text-foreground">Día {item.day}</p>
-                    <span className="text-[11px] text-muted-foreground">{fmtDate(item.date)}</span>
-                  </div>
-                  <div className="mt-1 flex items-center gap-2">
-                    <StatusBadge value={item.laying} map={LAYING} />
-                    <span className="text-[11px] text-muted-foreground">
-                      {item.accepted ? "Aceptada" : "No aceptada"}
-                      {item.eggs ? ` · ${item.eggs} huevos` : ""}
-                    </span>
-                  </div>
-                  {item.notes && <p className="mt-1 text-[11.5px] text-muted-foreground">{item.notes}</p>}
-                </li>
-              ))}
-            </ol>
-          )}
+        <div className="space-y-4">
+          <QueenInseminationPanel inseminations={inseminations} />
+
+          <div className="panel p-5">
+            <h2 className="font-heading text-[15px] font-bold tracking-tight">Revisiones</h2>
+            {followUps.length === 0 ? (
+              <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+                Sin revisiones registradas. Anota la aceptación y la postura a los 3, 7 y 14 días.
+              </p>
+            ) : (
+              <ol className="mt-4 space-y-4">
+                {followUps.map((item) => (
+                  <li key={item.id} className="relative border-l border-border pl-4">
+                    <span className="absolute -left-[3px] top-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[12.5px] font-semibold text-foreground">Día {item.day}</p>
+                      <span className="text-[11px] text-muted-foreground">{fmtDate(item.date)}</span>
+                    </div>
+                    <div className="mt-1 flex items-center gap-2">
+                      <StatusBadge value={item.laying} map={LAYING} />
+                      <span className="text-[11px] text-muted-foreground">
+                        {item.accepted ? "Aceptada" : "No aceptada"}
+                        {item.eggs ? ` · ${item.eggs} huevos` : ""}
+                      </span>
+                    </div>
+                    {item.notes && <p className="mt-1 text-[11.5px] text-muted-foreground">{item.notes}</p>}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
         </div>
       </div>
 
