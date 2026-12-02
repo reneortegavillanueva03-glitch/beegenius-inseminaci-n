@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { addDays, format, parseISO } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -50,6 +51,32 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
   }, [open, queen]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  // Días desde el traslarve hasta cada hito
+  const OFFSETS = { graftDate: 0, cageDate: 11, emergenceDate: 14, layingDate: 20 };
+
+  const shift = (value, days) => {
+    if (!value) return "";
+    const date = parseISO(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return format(addDays(date, days), "yyyy-MM-dd");
+  };
+
+  // Al escribir cualquiera de las fechas, se calculan las demás a partir del traslarve
+  const setDate = (key, value) => {
+    if (!value) {
+      set(key, "");
+      return;
+    }
+    const graft = shift(value, -OFFSETS[key]);
+    setForm((prev) => ({
+      ...prev,
+      graftDate: graft,
+      cageDate: shift(graft, 11),
+      emergenceDate: shift(graft, 14),
+      layingDate: shift(graft, 20),
+    }));
+  };
 
   const { data: mothers = [] } = useQuery({
     queryKey: ["mother-queens"],
@@ -150,11 +177,14 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Fecha de traslarve">
-          <Input type="date" value={form.graftDate} onChange={(e) => set("graftDate", e.target.value)} />
+        <Field
+          label="Fecha de traslarve"
+          hint="Escribe cualquiera de las fechas y las demás se calculan."
+        >
+          <Input type="date" value={form.graftDate} onChange={(e) => setDate("graftDate", e.target.value)} />
         </Field>
         <Field label="Fecha de enjaulado">
-          <Input type="date" value={form.cageDate} onChange={(e) => set("cageDate", e.target.value)} />
+          <Input type="date" value={form.cageDate} onChange={(e) => setDate("cageDate", e.target.value)} />
         </Field>
         <Field label="Reina madre" className="sm:col-span-2">
           <Select value={form.motherCode || "none"} onValueChange={(v) => set("motherCode", v === "none" ? "" : v)}>
@@ -172,10 +202,10 @@ export default function QueenFormDialog({ open, onOpenChange, queen, lines = [],
           </Select>
         </Field>
         <Field label="Fecha de nacimiento" className="sm:col-span-2">
-          <Input type="date" value={form.emergenceDate} onChange={(e) => set("emergenceDate", e.target.value)} />
+          <Input type="date" value={form.emergenceDate} onChange={(e) => setDate("emergenceDate", e.target.value)} />
         </Field>
         <Field label="Fecha de inicio de postura" className="sm:col-span-2">
-          <Input type="date" value={form.layingDate} onChange={(e) => set("layingDate", e.target.value)} />
+          <Input type="date" value={form.layingDate} onChange={(e) => setDate("layingDate", e.target.value)} />
         </Field>
       </div>
       <Field label="Notas">
