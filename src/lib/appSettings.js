@@ -38,11 +38,39 @@ const channels = ({ h, s, l }) => `${h} ${Math.max(0, Math.min(100, Math.round(s
 
 const tint = (base, l, sFactor = 1) => ({ h: base.h, s: Math.round(base.s * sFactor), l });
 
+const BRAND_PROPS = [
+  "--primary",
+  "--honey",
+  "--ring",
+  "--primary-foreground",
+  "--accent",
+  "--accent-foreground",
+  "--honey-soft",
+  "--sidebar-background",
+  "--sidebar-primary",
+  "--sidebar-primary-foreground",
+  "--sidebar-ring",
+  "--sidebar-foreground",
+  "--sidebar-accent",
+  "--sidebar-accent-foreground",
+  "--sidebar-border",
+  "--background",
+  "--secondary",
+  "--muted",
+  "--border",
+  "--input",
+];
+
 // Aplica el logo/nombre y los colores guardados a los tokens del tema.
 export function applyBranding(settings) {
   if (typeof document === "undefined") return;
   const values = { ...DEFAULT_SETTINGS, ...(settings ?? {}) };
   const root = document.documentElement;
+  // En modo oscuro (solo app de tienda) se usan los tokens oscuros: la paleta clara no los sobrescribe.
+  if (root.classList.contains("dark")) {
+    BRAND_PROPS.forEach((name) => root.style.removeProperty(name));
+    return;
+  }
   const primary = hexToHsl(values.primaryColor);
   const sidebar = hexToHsl(values.sidebarColor);
   const background = hexToHsl(values.backgroundColor);
@@ -90,6 +118,9 @@ export function useBranding() {
   const { data } = useAppSettings();
   useEffect(() => {
     applyBranding(data);
+    const reapply = () => applyBranding(data);
+    window.addEventListener("apn:theme-change", reapply);
+    return () => window.removeEventListener("apn:theme-change", reapply);
   }, [data]);
   return data ?? DEFAULT_SETTINGS;
 }
