@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { History } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { History, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/layout/PageHeader";
 import EmptyState from "@/components/common/EmptyState";
+import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -36,6 +39,9 @@ const fmtStamp = (value) => {
 function ActivityPage() {
   const [search, setSearch] = useState("");
   const [moduleFilter, setModuleFilter] = useState("todos");
+  const [target, setTarget] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["audit-log"],
@@ -46,6 +52,21 @@ function ActivityPage() {
       return page.items;
     },
   });
+
+  const eliminar = async () => {
+    if (!target) return;
+    setBusy(true);
+    try {
+      await base44.entities.AuditLog.delete(target.id);
+      await queryClient.invalidateQueries({ queryKey: ["audit-log"] });
+      toast.success("Movimiento eliminado");
+      setTarget(null);
+    } catch {
+      toast.error("No se pudo eliminar el movimiento");
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const modules = [...new Set(logs.map((item) => item.module).filter(Boolean))].sort();
   const term = search.trim().toLowerCase();
@@ -103,13 +124,15 @@ function ActivityPage() {
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left">
+            <table className="w-full min-w-[820px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Fecha y hora", "Módulo", "Registro", "Acción", "Detalle", "Usuario"].map((head) => (
+                  {["Fecha y hora", "Módulo", "Registro", "Acción", "Detalle", "Usuario", ""].map((head, index) => (
                     <th
-                      key={head}
-                      className="px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground"
+                      key={head || "acciones"}
+                      className={`px-5 py-2.5 text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted-foreground ${
+                        index === 6 ? "text-right" : ""
+                      }`}
                     >
                       {head}
                     </th>
@@ -133,6 +156,19 @@ function ActivityPage() {
                     </td>
                     <td className="px-5 py-3 text-[12px] text-muted-foreground">{item.detail || "—"}</td>
                     <td className="px-5 py-3 text-[12px] text-foreground/80">{item.actor || "—"}</td>
+                    <td className="px-5 py-3">
+                      <div className="flex justify-end">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          onClick={() => setTarget(item)}
+                          aria-label="Eliminar movimiento"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -140,6 +176,15 @@ function ActivityPage() {
           </div>
         )}
       </div>
+
+      <DeleteConfirmDialog
+        open={!!target}
+        onOpenChange={(value) => !value && setTarget(null)}
+        title="Eliminar movimiento"
+        description={`Se eliminará el registro «${target?.recordCode || target?.module || ""}» del historial de actividad. Esta acción no se puede deshacer.`}
+        onConfirm={eliminar}
+        busy={busy}
+      />
     </>
   );
 }
