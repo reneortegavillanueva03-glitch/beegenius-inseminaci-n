@@ -26,7 +26,7 @@ export default function CrossingSuggestions({ queen, drones = [], selectedCode, 
 
   if (!suggestions.length) {
     return (
-      <p className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+      <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11.5px] font-semibold text-warning">
         No hay lotes que eviten la consanguinidad para esta reina: necesitas un lote de otra línea, del mismo tipo y con
         madre distinta.
       </p>

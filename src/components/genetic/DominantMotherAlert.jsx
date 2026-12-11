@@ -5,7 +5,7 @@ export default function DominantMotherAlert({ data }) {
   const info = LEVEL_INFO[data.level];
 
   return (
-    <div className={`flex gap-3 rounded-2xl border p-4 ${info.panel} ${data.level === "red" ? "bg-destructive/5" : "bg-[hsl(40_84%_97%)]"}`}>
+    <div className={`flex gap-3 rounded-2xl border p-4 ${info.panel} ${data.level === "red" ? "bg-destructive/5" : "bg-warning-soft"}`}>
       <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg ${info.badge}`}>
         <AlertTriangle className="h-4 w-4" />
       </span>

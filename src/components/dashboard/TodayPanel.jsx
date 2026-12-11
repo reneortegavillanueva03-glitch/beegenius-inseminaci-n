@@ -138,9 +138,9 @@ export default function TodayPanel() {
   });
 
   const toneClass = {
-    red: "bg-[hsl(4_70%_95%)] text-[hsl(4_65%_40%)]",
-    amber: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]",
-    blue: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]",
+    red: "bg-danger-soft text-danger",
+    amber: "bg-honey-soft text-honey-ink",
+    blue: "bg-info-soft text-info",
   };
 
   return (
@@ -162,7 +162,7 @@ export default function TodayPanel() {
           ))}
         </div>
       ) : alerts.length === 0 ? (
-        <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-[hsl(150_40%_95%)] px-3.5 py-3 text-[12.5px] text-[hsl(155_45%_26%)]">
+        <div className="mt-4 flex items-center gap-2.5 rounded-xl bg-success-soft px-3.5 py-3 text-[12.5px] text-success">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           Sin alertas: el programa está al día.
         </div>

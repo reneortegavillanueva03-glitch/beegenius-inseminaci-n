@@ -146,8 +146,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     const className = blocked
       ? "text-destructive font-semibold"
       : result?.level === "warning"
-        ? "text-[hsl(32_70%_28%)] font-semibold"
-        : "text-[hsl(150_45%_26%)] font-semibold";
+        ? "text-warning font-semibold"
+        : "text-success font-semibold";
     return {
       value: drone.code,
       label: result ? `${base} — ${result.tag}` : base,
@@ -172,8 +172,8 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     crossing?.level === "blocked"
       ? "text-destructive"
       : crossing?.level === "warning"
-        ? "text-[hsl(32_70%_28%)]"
-        : "text-[hsl(155_45%_24%)]";
+        ? "text-warning"
+        : "text-success";
 
   const crossingDetails = [
     { label: "Tipo de la reina", value: DRONE_TYPE[selectedQueen?.type]?.label },
@@ -526,7 +526,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         </div>
       )}
       {!criticalLine && lineHealth?.level === "red" && crossing?.level === "ok" && (
-        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+        <p className="rounded-lg border border-success-border bg-success-soft px-3 py-2 text-[11.5px] font-semibold text-success">
           Tu línea {lineHealth.line} está concentrada ({lineHealth.share}%), pero este cruce con otra línea ayuda a abrir
           sangre.
         </p>
@@ -537,7 +537,7 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         </p>
       )}
       {crossing?.level === "warning" && (
-        <div className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+        <div className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11.5px] font-semibold text-warning">
           <p>{crossing.message}</p>
           {warningAccepted ? (
             <p className="mt-1 font-medium">Advertencia aceptada.</p>
@@ -554,12 +554,12 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
         </div>
       )}
       {crossing?.level === "ok" && (
-        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+        <p className="rounded-lg border border-success-border bg-success-soft px-3 py-2 text-[11.5px] font-semibold text-success">
           {crossing.message}
         </p>
       )}
       {selectedDrone && crossing?.level !== "blocked" && kinship.level !== "none" && (
-        <p className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+        <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11.5px] font-semibold text-warning">
           Parentesco detectado: {kinship.degree}
           {kinship.sharedAncestor ? ` (ancestro común ${kinship.sharedAncestor})` : ""}. Consanguinidad estimada{" "}
           {formatCoefficient(kinship.coefficient)}. Se recomienda un lote de otra madre.

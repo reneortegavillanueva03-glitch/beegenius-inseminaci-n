@@ -84,7 +84,7 @@ export default function FillMotherDialog({ open, onOpenChange }) {
       submitDisabled={pending.length === 0}
     >
       {drones.length === 0 ? (
-        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+        <p className="rounded-lg border border-success-border bg-success-soft px-3 py-2 text-[11.5px] font-semibold text-success">
           Todos los lotes ya tienen reina madre registrada.
         </p>
       ) : (

@@ -1,7 +1,7 @@
 const balanceTone = (balance) => {
   if (balance < 0) return "text-destructive";
-  if (balance === 0) return "text-[hsl(32_65%_30%)]";
-  return "text-[hsl(155_45%_26%)]";
+  if (balance === 0) return "text-honey-ink";
+  return "text-success";
 };
 
 const add = (map, key, value = 1) => map.set(key, (map.get(key) ?? 0) + value);

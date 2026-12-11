@@ -53,7 +53,7 @@ export default function GeneticHealthPanel() {
     <section className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]">
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-honey-soft text-honey-ink">
             <Dna className="h-4 w-4" />
           </span>
           <div>
@@ -65,10 +65,10 @@ export default function GeneticHealthPanel() {
         </div>
         <div className="flex flex-wrap items-center gap-3 text-[10.5px] font-semibold text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[hsl(150_40%_45%)]" /> VERDE &lt; 40%
+            <span className="h-2 w-2 rounded-full bg-success" /> VERDE &lt; 40%
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[hsl(40_82%_48%)]" /> AMARILLO 40–69%
+            <span className="h-2 w-2 rounded-full bg-warning-border" /> AMARILLO 40–69%
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2 w-2 rounded-full bg-destructive" /> ROJO ≥ 70%

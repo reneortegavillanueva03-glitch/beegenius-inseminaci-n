@@ -136,8 +136,8 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
       result?.level === "blocked"
         ? "text-destructive font-semibold"
         : result?.level === "warning"
-          ? "text-[hsl(32_70%_28%)] font-semibold"
-          : "text-[hsl(150_45%_26%)] font-semibold";
+          ? "text-warning font-semibold"
+          : "text-success font-semibold";
     return {
       value: queen.code,
       label: result ? `${base} — ${result.tag}` : base,
@@ -163,8 +163,8 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
     evaluation?.level === "blocked"
       ? "text-destructive"
       : evaluation?.level === "warning"
-        ? "text-[hsl(32_70%_28%)]"
-        : "text-[hsl(155_45%_24%)]";
+        ? "text-warning"
+        : "text-success";
   const assignmentDetails = [
     { label: "Reina anterior", value: previousQueenCodeLabel },
     { label: "Madre de la reina nueva", value: newQueenMother },
@@ -355,7 +355,7 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
         </p>
       )}
       {evaluation?.level === "warning" && (
-        <div className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+        <div className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11.5px] font-semibold text-warning">
           <p>{evaluation.message}</p>
           {warningAccepted ? (
             <p className="mt-1 font-medium">Advertencia aceptada.</p>
@@ -372,7 +372,7 @@ export default function NucFormDialog({ open, onOpenChange, nuc, queens = [], li
         </div>
       )}
       {evaluation?.level === "ok" && (
-        <p className="rounded-lg border border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(155_45%_24%)]">
+        <p className="rounded-lg border border-success-border bg-success-soft px-3 py-2 text-[11.5px] font-semibold text-success">
           {evaluation.message}
         </p>
       )}

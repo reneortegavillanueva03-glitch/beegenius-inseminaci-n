@@ -14,8 +14,8 @@ export const Route = createFileRoute("/_authed/seleccion")({
 });
 
 const LEVEL_CLASS = {
-  high: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_24%)]",
-  medium: "bg-[hsl(40_84%_93%)] text-[hsl(32_70%_26%)]",
+  high: "bg-success-soft text-success",
+  medium: "bg-warning-soft text-warning",
   low: "bg-destructive/10 text-destructive",
   none: "bg-secondary text-muted-foreground",
 };

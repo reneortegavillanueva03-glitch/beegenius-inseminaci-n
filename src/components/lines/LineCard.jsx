@@ -22,7 +22,7 @@ export default function LineCard({ line, onEdit, onDelete }) {
               </span>
             )}
             <span
-              className={`h-1.5 w-1.5 rounded-full ${line.active === false ? "bg-muted-foreground/40" : "bg-[hsl(150_45%_45%)]"}`}
+              className={`h-1.5 w-1.5 rounded-full ${line.active === false ? "bg-muted-foreground/40" : "bg-success"}`}
             />
           </div>
           <h3 className="mt-2 truncate font-heading text-[15px] font-bold tracking-tight">{line.name}</h3>

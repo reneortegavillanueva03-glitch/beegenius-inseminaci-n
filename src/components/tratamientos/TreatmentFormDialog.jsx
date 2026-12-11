@@ -279,7 +279,7 @@ export default function TreatmentFormDialog({ open, onOpenChange, treatment }) {
         </Field>
       </div>
       {rotation && (
-        <p className="rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[11.5px] font-semibold text-[hsl(32_70%_26%)]">
+        <p className="rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[11.5px] font-semibold text-warning">
           Rotación recomendada: {form.target} recibió {form.product} el {rotation.date} (tratamiento {rotation.code}), hace{" "}
           {rotation.gap} días. Repetir el mismo principio activo favorece la resistencia de la varroa; conviene alternar el
           producto.

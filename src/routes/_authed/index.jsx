@@ -148,7 +148,7 @@ function DashboardPage() {
               return (
                 <div key={step.title} className="bg-card p-5 sm:p-6">
                   <div className="flex items-center gap-2">
-                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]">
+                    <span className="grid h-8 w-8 place-items-center rounded-lg bg-[hsl(var(--honey-soft))] text-honey-ink">
                       <Icon className="h-4 w-4" />
                     </span>
                     <span className="num text-[11px] font-semibold text-muted-foreground">Paso {index + 1}</span>

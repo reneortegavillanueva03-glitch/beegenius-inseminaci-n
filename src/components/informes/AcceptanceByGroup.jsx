@@ -50,10 +50,10 @@ function GroupTable({ title, hint, rows, labelHead }) {
                     <td
                       className={`num px-3 py-2 text-right text-[12px] font-semibold ${
                         rate >= 70
-                          ? "text-[hsl(155_45%_26%)]"
+                          ? "text-success"
                           : rate >= 40
-                            ? "text-[hsl(32_70%_28%)]"
-                            : "text-[hsl(4_65%_42%)]"
+                            ? "text-warning"
+                            : "text-danger"
                       }`}
                     >
                       {rate}%

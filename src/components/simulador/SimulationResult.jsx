@@ -8,13 +8,13 @@ const STYLE = {
   },
   warning: {
     label: "CRUCE CON ADVERTENCIA",
-    panel: "border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)]",
-    text: "text-[hsl(32_70%_26%)]",
+    panel: "border-warning-border bg-warning-soft",
+    text: "text-warning",
   },
   ok: {
     label: "CRUCE APTO",
-    panel: "border-[hsl(150_35%_72%)] bg-[hsl(150_40%_93%)]",
-    text: "text-[hsl(155_45%_24%)]",
+    panel: "border-success-border bg-success-soft",
+    text: "text-success",
   },
 };
 

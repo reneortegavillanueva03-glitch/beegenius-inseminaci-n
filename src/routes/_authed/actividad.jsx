@@ -17,9 +17,9 @@ export const Route = createFileRoute("/_authed/actividad")({
 });
 
 const ACTION = {
-  creado: { label: "Creado", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
-  actualizado: { label: "Actualizado", className: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]" },
-  eliminado: { label: "Eliminado", className: "bg-[hsl(4_70%_95%)] text-[hsl(4_65%_40%)]" },
+  creado: { label: "Creado", className: "bg-success-soft text-success" },
+  actualizado: { label: "Actualizado", className: "bg-info-soft text-info" },
+  eliminado: { label: "Eliminado", className: "bg-danger-soft text-danger" },
 };
 
 const fmtStamp = (value) => {

@@ -101,9 +101,9 @@ export default function SeasonComparison() {
                         <span
                           className={
                             delta > 0
-                              ? "font-semibold text-[hsl(155_45%_26%)]"
+                              ? "font-semibold text-success"
                               : delta < 0
-                                ? "font-semibold text-[hsl(4_65%_42%)]"
+                                ? "font-semibold text-danger"
                                 : "text-muted-foreground"
                           }
                         >

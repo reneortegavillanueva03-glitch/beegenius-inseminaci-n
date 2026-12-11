@@ -26,7 +26,7 @@ function WithdrawalCell({ treatment, today }) {
       {info.daysLeft} d · hasta {fmtDate(info.limitDate)}
     </span>
   ) : (
-    <span className="font-semibold text-[hsl(155_45%_26%)]">Cumplida</span>
+    <span className="font-semibold text-success">Cumplida</span>
   );
 }
 

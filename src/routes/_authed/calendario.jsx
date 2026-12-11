@@ -28,7 +28,7 @@ function relativeLabel(date) {
 function relativeClass(date) {
   const diff = diffDays(date);
   if (diff < 0) return "text-destructive";
-  if (diff <= 1) return "text-[hsl(32_70%_28%)]";
+  if (diff <= 1) return "text-warning";
   return "text-muted-foreground";
 }
 
@@ -189,7 +189,7 @@ function FieldAgendaPage() {
               {withdrawal.map((item) => (
                 <li
                   key={item.treatment.id}
-                  className="flex items-center justify-between gap-2 rounded-lg border border-[hsl(40_82%_55%)] bg-[hsl(40_84%_93%)] px-3 py-2 text-[12px] text-[hsl(32_70%_26%)]"
+                  className="flex items-center justify-between gap-2 rounded-lg border border-warning-border bg-warning-soft px-3 py-2 text-[12px] text-warning"
                 >
                   <span className="min-w-0 truncate">
                     <span className="num font-semibold">{item.treatment.target || "Sin destino"}</span>

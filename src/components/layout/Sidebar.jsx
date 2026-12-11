@@ -91,18 +91,18 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
               fittingType="fill"
             />
           ) : (
-            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--honey))] text-[#2b2113]">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-honey text-honey-ink">
               <Hexagon className="h-5 w-5" strokeWidth={2.6} />
             </div>
           )}
           <div className={cn("min-w-0 flex-1", collapsed && "md:hidden")}>
-            <p className="truncate font-heading text-[15px] font-extrabold tracking-tight text-white">{appName}</p>
+            <p className="truncate font-heading text-[15px] font-extrabold tracking-tight text-sidebar-accent-foreground">{appName}</p>
             <p className="truncate text-[11px] text-sidebar-foreground/70">{tagline}</p>
           </div>
           <button
             onClick={onClose}
             aria-label="Cerrar menú"
-            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 md:hidden"
+            className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent md:hidden"
           >
             <X className="h-4 w-4" />
           </button>
@@ -136,13 +136,13 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition-all duration-200 ease-out",
                         collapsed && "md:justify-center md:px-0",
                         active
-                          ? "bg-white/10 text-white"
-                          : "text-sidebar-foreground/85 hover:translate-x-1 hover:bg-white/10 hover:text-white"
+                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                          : "text-sidebar-foreground/85 hover:translate-x-1 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                       )}
                     >
                       <span
                         className={cn(
-                          "absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-[hsl(var(--honey))] transition-all duration-200 ease-out",
+                          "absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r bg-honey transition-all duration-200 ease-out",
                           active
                             ? "scale-y-100 opacity-100"
                             : "scale-y-0 opacity-0 group-hover:scale-y-100 group-hover:opacity-70"
@@ -152,8 +152,8 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
                         className={cn(
                           "h-[17px] w-[17px] shrink-0 transition-all duration-200 ease-out",
                           active
-                            ? "text-[hsl(var(--honey))]"
-                            : "opacity-80 group-hover:scale-110 group-hover:text-[hsl(var(--honey))] group-hover:opacity-100"
+                            ? "text-honey"
+                            : "opacity-80 group-hover:scale-110 group-hover:text-honey group-hover:opacity-100"
                         )}
                       />
                       <span className={cn("truncate", collapsed && "md:hidden")}>{item.label}</span>
@@ -168,17 +168,17 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
 
         <div className="border-t border-sidebar-border p-3">
           <div className={cn("flex items-center gap-3 rounded-xl px-2 py-2", collapsed && "md:flex-col md:gap-1 md:px-0")}>
-            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white">
+            <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
               {(user?.full_name || user?.email || "A").slice(0, 1).toUpperCase()}
             </div>
             <div className={cn("min-w-0 flex-1", collapsed && "md:hidden")}>
-              <p className="truncate text-[13px] font-medium text-white">{user?.full_name || "Apicultor"}</p>
+              <p className="truncate text-[13px] font-medium text-sidebar-accent-foreground">{user?.full_name || "Apicultor"}</p>
               <p className="truncate text-[11px] text-sidebar-foreground/60">{user?.email}</p>
             </div>
             <button
               onClick={logout}
               title="Cerrar sesión"
-              className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1.5 text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             >
               <LogOut className="h-4 w-4" />
             </button>

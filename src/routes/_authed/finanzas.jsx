@@ -181,7 +181,7 @@ function FinancePage() {
                     <td className="num px-5 py-3 text-[12.5px]">{money(row.income)}</td>
                     <td className="num px-5 py-3 text-[12.5px]">{money(row.cost)}</td>
                     <td className="num px-5 py-3 text-[12.5px] font-semibold">
-                      <span className={row.income - row.cost >= 0 ? "text-[hsl(155_45%_26%)]" : "text-destructive"}>
+                      <span className={row.income - row.cost >= 0 ? "text-success" : "text-destructive"}>
                         {money(row.income - row.cost)}
                       </span>
                     </td>
@@ -246,7 +246,7 @@ function FinancePage() {
                       {item.description || item.reference || "—"}
                     </td>
                     <td className="num px-5 py-3 text-[12.5px] font-semibold">
-                      <span className={item.kind === "ingreso" ? "text-[hsl(155_45%_26%)]" : "text-destructive"}>
+                      <span className={item.kind === "ingreso" ? "text-success" : "text-destructive"}>
                         {item.kind === "ingreso" ? "+" : "−"} {money(item.amount)}
                       </span>
                     </td>

@@ -19,7 +19,7 @@ export default function UpcomingList({ tasks }) {
         <ul className="mt-4 divide-y divide-border">
           {tasks.map((task) => (
             <li key={task.id} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0">
-              <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[hsl(var(--honey))]" />
+              <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-honey" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13px] font-medium text-foreground">{task.title}</p>
                 <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">

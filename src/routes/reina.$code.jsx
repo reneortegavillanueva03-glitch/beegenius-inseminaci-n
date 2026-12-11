@@ -33,16 +33,16 @@ function PublicQueenPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="bg-[hsl(199_22%_18%)] px-5 py-5 text-[hsl(199_15%_92%)]">
+      <header className="bg-sidebar px-5 py-5 text-sidebar-accent-foreground">
         <div className="mx-auto flex max-w-3xl items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-xl bg-[hsl(var(--honey))] text-[hsl(199_22%_14%)]">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-honey text-honey-ink">
             <Crown className="h-5 w-5" />
           </span>
           <div>
             <p className="font-heading text-[15px] font-extrabold tracking-tight">ApiNoah</p>
-            <p className="text-[11px] uppercase tracking-[0.16em] text-[hsl(199_12%_70%)]">Inseminación instrumental</p>
+            <p className="text-[11px] uppercase tracking-[0.16em] text-sidebar-foreground">Inseminación instrumental</p>
           </div>
-          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[hsl(150_40%_93%)] px-2.5 py-1 text-[11px] font-semibold text-[hsl(155_45%_26%)]">
+          <span className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success">
             <BadgeCheck className="h-3.5 w-3.5" />
             Verificado
           </span>

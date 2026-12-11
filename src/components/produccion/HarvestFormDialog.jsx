@@ -151,8 +151,8 @@ export default function HarvestFormDialog({ open, onOpenChange, defaultHiveCode 
         <div
           className={`rounded-xl border px-3.5 py-3 text-[12px] leading-relaxed ${
             withdrawal.blocked
-              ? "border-destructive/40 bg-[hsl(4_70%_96%)] text-[hsl(4_65%_38%)]"
-              : "border-[hsl(var(--honey))]/40 bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]"
+              ? "border-destructive/40 bg-danger-soft text-danger"
+              : "border-[hsl(var(--honey))]/40 bg-[hsl(var(--honey-soft))] text-honey-ink"
           }`}
         >
           {withdrawal.blocked

@@ -142,7 +142,7 @@ function InventoryPage() {
                         className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                           isLow(item)
                             ? "bg-destructive/10 text-destructive"
-                            : "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]"
+                            : "bg-success-soft text-success"
                         }`}
                       >
                         {isLow(item) ? "Reponer" : "Suficiente"}

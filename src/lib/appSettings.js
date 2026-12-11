@@ -6,9 +6,9 @@ export const DEFAULT_SETTINGS = {
   appName: "Apiario",
   tagline: "Inseminación instrumental",
   logoUrl: "",
-  primaryColor: "#D99A16",
-  sidebarColor: "#263238",
-  backgroundColor: "#ECEFF1",
+  primaryColor: "#4A3F35",
+  sidebarColor: "#333333",
+  backgroundColor: "#F2F0ED",
 };
 
 // Convierte un hex (#D99A16) a canales HSL, que es el formato de los tokens del tema.
@@ -38,14 +38,13 @@ const channels = ({ h, s, l }) => `${h} ${Math.max(0, Math.min(100, Math.round(s
 
 const tint = (base, l, sFactor = 1) => ({ h: base.h, s: Math.round(base.s * sFactor), l });
 
+// El acento de miel (#D4A373) vive en el tema, no en la marca: se mantiene al cambiar de marca.
 const BRAND_PROPS = [
   "--primary",
-  "--honey",
   "--ring",
   "--primary-foreground",
   "--accent",
   "--accent-foreground",
-  "--honey-soft",
   "--sidebar-background",
   "--sidebar-primary",
   "--sidebar-primary-foreground",
@@ -78,19 +77,17 @@ export function applyBranding(settings) {
 
   const primaryInk = primary.l >= 55 ? "199 22% 14%" : "0 0% 100%";
   set("--primary", channels(primary));
-  set("--honey", channels(primary));
   set("--ring", channels(primary));
   set("--primary-foreground", primaryInk);
-  set("--accent", channels(tint(primary, 92, 0.8)));
+  set("--accent", channels(tint(primary, 90, 0.6)));
   set("--accent-foreground", channels(tint(primary, 24, 0.7)));
-  set("--honey-soft", channels(tint(primary, 93, 0.9)));
 
   const darkSidebar = sidebar.l < 55;
   set("--sidebar-background", channels(sidebar));
   set("--sidebar-primary", channels(primary));
   set("--sidebar-primary-foreground", primaryInk);
   set("--sidebar-ring", channels(primary));
-  set("--sidebar-foreground", darkSidebar ? "200 12% 74%" : `${sidebar.h} 15% 30%`);
+  set("--sidebar-foreground", darkSidebar ? "33 12% 76%" : `${sidebar.h} 15% 30%`);
   set("--sidebar-accent", channels(tint(sidebar, darkSidebar ? sidebar.l + 5 : sidebar.l - 6, 0.95)));
   set("--sidebar-accent-foreground", darkSidebar ? "0 0% 100%" : `${sidebar.h} 18% 18%`);
   set("--sidebar-border", channels(tint(sidebar, darkSidebar ? sidebar.l + 6 : sidebar.l - 8, 0.95)));

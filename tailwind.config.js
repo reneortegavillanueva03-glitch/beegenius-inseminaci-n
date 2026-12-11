@@ -15,7 +15,26 @@ export default {
   		colors: {
   			honey: {
   				DEFAULT: 'hsl(var(--honey))',
-  				soft: 'hsl(var(--honey-soft))'
+  				soft: 'hsl(var(--honey-soft))',
+  				ink: 'hsl(var(--honey-ink))'
+  			},
+  			success: {
+  				DEFAULT: 'hsl(var(--success))',
+  				soft: 'hsl(var(--success-soft))',
+  				border: 'hsl(var(--success-border))'
+  			},
+  			warning: {
+  				DEFAULT: 'hsl(var(--warning))',
+  				soft: 'hsl(var(--warning-soft))',
+  				border: 'hsl(var(--warning-border))'
+  			},
+  			danger: {
+  				DEFAULT: 'hsl(var(--danger))',
+  				soft: 'hsl(var(--danger-soft))'
+  			},
+  			info: {
+  				DEFAULT: 'hsl(var(--info))',
+  				soft: 'hsl(var(--info-soft))'
   			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',

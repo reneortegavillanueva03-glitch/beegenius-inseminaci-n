@@ -2,9 +2,9 @@ import { cn } from "@/lib/utils";
 
 const TONES = {
   primary: "bg-primary/10 text-primary",
-  honey: "bg-[hsl(var(--honey-soft))] text-[hsl(32_60%_32%)]",
+  honey: "bg-honey-soft text-honey-ink",
   slate: "bg-secondary text-foreground/70",
-  green: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_28%)]",
+  green: "bg-success-soft text-success",
 };
 
 export default function StatCard({ label, value, unit, hint, icon: Icon, tone = "primary" }) {
