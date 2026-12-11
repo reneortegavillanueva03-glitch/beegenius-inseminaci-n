@@ -1,0 +1,22 @@
+// Módulos que entran en el respaldo completo del sistema.
+export const BACKUP_ENTITIES = [
+  { key: "BreedingLine", label: "Líneas" },
+  { key: "MotherQueen", label: "Reinas madres" },
+  { key: "Queen", label: "Reinas" },
+  { key: "Drone", label: "Zánganos" },
+  { key: "Insemination", label: "Inseminaciones" },
+  { key: "FollowUp", label: "Revisiones de reina" },
+  { key: "MatingNuc", label: "Núcleos" },
+  { key: "Hive", label: "Colmenas" },
+  { key: "HiveInspection", label: "Revisiones de campo" },
+  { key: "Harvest", label: "Cosechas" },
+  { key: "Treatment", label: "Tratamientos" },
+  { key: "Apiary", label: "Apiarios" },
+  { key: "Place", label: "Lugares" },
+  { key: "BreedingBatch", label: "Lotes de cría" },
+  { key: "SemenCollection", label: "Banco de semen" },
+  { key: "Task", label: "Tareas" },
+  { key: "QueenOrder", label: "Pedidos" },
+  { key: "GeneticHealthSnapshot", label: "Salud genética" },
+  { key: "LocalUser", label: "Usuarios locales" },
+];

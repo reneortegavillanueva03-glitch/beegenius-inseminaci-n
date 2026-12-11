@@ -1,37 +1,19 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Database, Download, FileJson, FileSpreadsheet } from "lucide-react";
+import { Database, Download, FileJson, FileSpreadsheet, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/layout/PageHeader";
 import { Button } from "@/components/ui/button";
+import RestoreBackupDialog from "@/components/respaldo/RestoreBackupDialog";
+import { BACKUP_ENTITIES } from "@/lib/backupEntities";
 
 export const Route = createFileRoute("/_authed/respaldo")({
   head: () => ({ meta: [{ title: "Respaldo y exportación · Apiario" }] }),
   component: BackupPage,
 });
 
-const ENTITIES = [
-  { key: "BreedingLine", label: "Líneas" },
-  { key: "MotherQueen", label: "Reinas madres" },
-  { key: "Queen", label: "Reinas" },
-  { key: "Drone", label: "Zánganos" },
-  { key: "Insemination", label: "Inseminaciones" },
-  { key: "FollowUp", label: "Revisiones de reina" },
-  { key: "MatingNuc", label: "Núcleos" },
-  { key: "Hive", label: "Colmenas" },
-  { key: "HiveInspection", label: "Revisiones de campo" },
-  { key: "Harvest", label: "Cosechas" },
-  { key: "Treatment", label: "Tratamientos" },
-  { key: "Apiary", label: "Apiarios" },
-  { key: "Place", label: "Lugares" },
-  { key: "BreedingBatch", label: "Lotes de cría" },
-  { key: "SemenCollection", label: "Banco de semen" },
-  { key: "Task", label: "Tareas" },
-  { key: "QueenOrder", label: "Pedidos" },
-  { key: "GeneticHealthSnapshot", label: "Salud genética" },
-  { key: "LocalUser", label: "Usuarios locales" },
-];
+const ENTITIES = BACKUP_ENTITIES;
 
 const download = (content, filename, mime) => {
   const blob = new Blob([content], { type: mime });
@@ -64,6 +46,7 @@ const fetchAll = async (key) => {
 
 function BackupPage() {
   const [busy, setBusy] = useState("");
+  const [restoreOpen, setRestoreOpen] = useState(false);
 
   const exportEntity = async (entity, format) => {
     setBusy(`${entity.key}-${format}`);
@@ -106,10 +89,16 @@ function BackupPage() {
         title="Respaldo y exportación"
         description="Descarga cada registro del sistema en CSV para trabajar en Excel o en JSON para conservar una copia íntegra."
         actions={
-          <Button onClick={exportEverything} disabled={busy === "all"}>
-            <Database className="mr-1.5 h-4 w-4" />
-            {busy === "all" ? "Generando…" : "Respaldo completo"}
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setRestoreOpen(true)}>
+              <Upload className="mr-1.5 h-4 w-4" />
+              Cargar respaldo
+            </Button>
+            <Button onClick={exportEverything} disabled={busy === "all"}>
+              <Database className="mr-1.5 h-4 w-4" />
+              {busy === "all" ? "Generando…" : "Respaldo completo"}
+            </Button>
+          </>
         }
       />
 
@@ -165,8 +154,10 @@ function BackupPage() {
 
       <p className="mt-3 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
         <Download className="h-3.5 w-3.5" />
-        Cada archivo incluye hasta 1000 registros por módulo. El respaldo completo reúne todos los módulos en un solo JSON.
+        Cada archivo incluye hasta 1000 registros por módulo. El respaldo completo reúne todos los módulos en un solo JSON y se puede volver a cargar desde «Cargar respaldo».
       </p>
+
+      <RestoreBackupDialog open={restoreOpen} onOpenChange={setRestoreOpen} />
     </>
   );
 }
