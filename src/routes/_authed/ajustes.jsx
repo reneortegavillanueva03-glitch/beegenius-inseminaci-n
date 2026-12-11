@@ -12,7 +12,8 @@ export const Route = createFileRoute("/_authed/ajustes")({
 function SettingsPage() {
   const { data: settings, isLoading } = useAppSettings();
   const { user } = useAuth();
-  const canEdit = user?.role === "admin";
+  // Sin sesión (acceso libre por enlace) cualquiera puede personalizar el sistema.
+  const canEdit = !user || user.role === "admin";
 
   return (
     <>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Menu, ChevronDown, LogOut, CalendarDays, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Menu, ChevronDown, LogOut, LogIn, CalendarDays, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import useApiaryFilter from "@/hooks/useApiaryFilter";
@@ -96,18 +97,31 @@ export default function Topbar({ onMenu, onToggleSidebar, collapsed = false }) {
               <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground">
                 {(user?.full_name || user?.email || "A").slice(0, 1).toUpperCase()}
               </span>
-              <span className="hidden text-[12.5px] font-medium sm:inline">{user?.full_name || "Apicultor"}</span>
+              <span className="hidden text-[12.5px] font-medium sm:inline">
+                {user?.full_name || (user ? "Apicultor" : "Invitado")}
+              </span>
               <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
-                {user?.email}
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout} className="text-[13px]">
-                <LogOut className="mr-2 h-4 w-4" />
-                Cerrar sesión
-              </DropdownMenuItem>
+              {user ? (
+                <>
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    {user?.email}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={logout} className="text-[13px]">
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Cerrar sesión
+                  </DropdownMenuItem>
+                </>
+              ) : (
+                <DropdownMenuItem asChild className="text-[13px]">
+                  <Link to="/login">
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Iniciar sesión
+                  </Link>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
