@@ -28,12 +28,14 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
   const [groups, setGroups] = useState([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
+  const [confirmado, setConfirmado] = useState(false);
 
   const reset = () => {
     setFileName("");
     setGroups([]);
     setError("");
     setBusy("");
+    setConfirmado(false);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -44,10 +46,9 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
     try {
       const parsed = JSON.parse(await file.text());
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("formato");
-      const found = BACKUP_ENTITIES.map((entity) => ({
-        ...entity,
-        records: Array.isArray(parsed[entity.key]) ? parsed[entity.key] : [],
-      })).filter((entity) => entity.records.length > 0);
+      const found = BACKUP_ENTITIES.filter((entity) => Array.isArray(parsed[entity.key])).map(
+        (entity) => ({ ...entity, records: parsed[entity.key] })
+      );
       if (!found.length) throw new Error("vacío");
       setGroups(found);
     } catch {
@@ -59,11 +60,12 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
   const total = groups.reduce((sum, group) => sum + group.records.length, 0);
 
   const importar = async () => {
-    setBusy("Importando…");
+    setBusy("Preparando…");
     let imported = 0;
     try {
       for (const group of groups) {
-        setBusy(`Cargando ${group.label}…`);
+        setBusy(`Reemplazando ${group.label}…`);
+        await base44.entities[group.key].deleteMany({});
         for (let index = 0; index < group.records.length; index += CHUNK) {
           await base44.entities[group.key].bulkCreate(
             group.records.slice(index, index + CHUNK).map(clean)
@@ -71,12 +73,12 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
         }
         imported += group.records.length;
       }
-      toast.success(`Respaldo cargado: ${imported} registros`);
+      toast.success(`Base de datos reemplazada: ${imported} registros`);
       onImported?.();
       onOpenChange(false);
       reset();
     } catch {
-      setError(`No se pudo cargar todo el respaldo. Se importaron ${imported} registros.`);
+      setError(`No se pudo completar el reemplazo. Se cargaron ${imported} registros.`);
     } finally {
       setBusy("");
     }
@@ -95,7 +97,7 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
         <DialogHeader>
           <DialogTitle className="font-heading text-[17px] font-bold">Cargar respaldo</DialogTitle>
           <DialogDescription className="text-[12.5px]">
-            Sube el archivo JSON generado con «Respaldo completo» y el sistema vuelve a crear sus registros.
+            Sube el archivo JSON generado con «Respaldo completo». Los registros actuales se borran y el sistema queda igual al respaldo.
           </DialogDescription>
         </DialogHeader>
 
@@ -126,9 +128,23 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
                   </div>
                 ))}
               </div>
-              <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
-                Los registros se agregan a los que ya existen; no se borra nada.
-              </p>
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+                <p className="text-[11.5px] leading-relaxed text-foreground">
+                  Se borran todos los registros actuales de estos módulos y se reemplazan por los del archivo.
+                  Los módulos que no vienen en el respaldo (finanzas, inventario, auditoría) no se modifican.
+                </p>
+              </div>
+              <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12px] font-medium text-foreground">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                  checked={confirmado}
+                  onChange={(event) => setConfirmado(event.target.checked)}
+                  disabled={!!busy}
+                />
+                Confirmo que se reemplacen los datos actuales.
+              </label>
             </>
           )}
 
@@ -144,7 +160,7 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={!!busy}>
             Cancelar
           </Button>
-          <Button onClick={importar} disabled={!groups.length || !!busy}>
+          <Button onClick={importar} disabled={!groups.length || !!busy || !confirmado}>
             {busy ? (
               <>
                 <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
@@ -153,7 +169,7 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
             ) : (
               <>
                 <Upload className="mr-1.5 h-4 w-4" />
-                Cargar {total} registros
+                Reemplazar con {total} {total === 1 ? "registro" : "registros"}
               </>
             )}
           </Button>
