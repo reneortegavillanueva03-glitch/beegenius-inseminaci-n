@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { COLONY_OPTIONS, INSPECTION_TYPE_OPTIONS } from "@/lib/labels";
@@ -35,6 +35,14 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
     queryKey: ["hives"],
     queryFn: async () => {
       const page = await base44.entities.Hive.list({ sort: "code", limit: 300 });
+      return page.items;
+    },
+  });
+
+  const { data: nucs = [] } = useQuery({
+    queryKey: ["nucs"],
+    queryFn: async () => {
+      const page = await base44.entities.MatingNuc.list({ sort: "number", limit: 300 });
       return page.items;
     },
   });
@@ -95,10 +103,15 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
       if (hive && (!hive.lastRevision || payload.date >= hive.lastRevision)) {
         await base44.entities.Hive.update(hive.id, { lastRevision: payload.date });
       }
+      const nuc = nucs.find((item) => item.number === payload.hiveCode);
+      if (nuc && (!nuc.lastRevision || payload.date >= nuc.lastRevision)) {
+        await base44.entities.MatingNuc.update(nuc.id, { lastRevision: payload.date });
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["inspections"] });
       queryClient.invalidateQueries({ queryKey: ["hives"] });
+      queryClient.invalidateQueries({ queryKey: ["nucs"] });
       toast.success(inspection ? "Revisión actualizada" : "Revisión registrada");
       onOpenChange(false);
     },
@@ -108,7 +121,7 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
   const submit = (event) => {
     event.preventDefault();
     if (!form.hiveCode) {
-      toast.error("Selecciona la colmena revisada");
+      toast.error("Selecciona la colmena o núcleo revisado");
       return;
     }
     if (!form.date) {
@@ -141,18 +154,34 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
       submitting={mutation.isPending}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Colmena *">
+        <Field label="Colmena o núcleo *">
           <Select value={form.hiveCode || undefined} onValueChange={(v) => set("hiveCode", v)}>
             <SelectTrigger>
-              <SelectValue placeholder="Selecciona colmena" />
+              <SelectValue placeholder="Selecciona colmena o núcleo" />
             </SelectTrigger>
             <SelectContent>
-              {hives.map((hive) => (
-                <SelectItem key={hive.id} value={hive.code}>
-                  {hive.code}
-                  {hive.location ? ` · ${hive.location}` : ""}
-                </SelectItem>
-              ))}
+              {hives.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>Colmenas</SelectLabel>
+                  {hives.map((hive) => (
+                    <SelectItem key={hive.id} value={hive.code}>
+                      {hive.code}
+                      {hive.location ? ` · ${hive.location}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
+              {nucs.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>Núcleos</SelectLabel>
+                  {nucs.map((nuc) => (
+                    <SelectItem key={nuc.id} value={nuc.number}>
+                      {nuc.number}
+                      {nuc.location ? ` · ${nuc.location}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
             </SelectContent>
           </Select>
         </Field>

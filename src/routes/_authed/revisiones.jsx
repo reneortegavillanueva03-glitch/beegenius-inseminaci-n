@@ -79,7 +79,7 @@ function InspectionsPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Buscar por colmena"
+            placeholder="Buscar por colmena o núcleo"
             className="pl-9"
           />
         </div>
@@ -110,7 +110,7 @@ function InspectionsPage() {
             <table className="w-full min-w-[940px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Fecha", "Colmena", "Tipo", "Colonia", "Cría", "Miel", "Reina", "Celdas", "Varroa", "Fotos", ""].map(
+                  {["Fecha", "Colmena / Núcleo", "Tipo", "Colonia", "Cría", "Miel", "Reina", "Celdas", "Varroa", "Fotos", ""].map(
                     (head, index) => (
                       <th
                         key={head || `col-${index}`}
