@@ -19,4 +19,5 @@ export const BACKUP_ENTITIES = [
   { key: "QueenOrder", label: "Pedidos" },
   { key: "GeneticHealthSnapshot", label: "Salud genética" },
   { key: "LocalUser", label: "Usuarios locales" },
+  { key: "AppSettings", label: "Ajustes" },
 ];

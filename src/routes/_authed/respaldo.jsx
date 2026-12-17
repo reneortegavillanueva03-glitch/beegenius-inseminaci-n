@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Database, Download, FileJson, FileSpreadsheet, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -47,6 +48,7 @@ const fetchAll = async (key) => {
 function BackupPage() {
   const [busy, setBusy] = useState("");
   const [restoreOpen, setRestoreOpen] = useState(false);
+  const queryClient = useQueryClient();
 
   const exportEntity = async (entity, format) => {
     setBusy(`${entity.key}-${format}`);
@@ -157,7 +159,11 @@ function BackupPage() {
         Cada archivo incluye hasta 1000 registros por módulo. El respaldo completo reúne todos los módulos en un solo JSON y se puede volver a cargar desde «Cargar respaldo».
       </p>
 
-      <RestoreBackupDialog open={restoreOpen} onOpenChange={setRestoreOpen} />
+      <RestoreBackupDialog
+        open={restoreOpen}
+        onOpenChange={setRestoreOpen}
+        onImported={() => queryClient.invalidateQueries({ queryKey: ["app-settings"] })}
+      />
     </>
   );
 }
