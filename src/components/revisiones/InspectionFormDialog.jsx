@@ -166,7 +166,6 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
                   {hives.map((hive) => (
                     <SelectItem key={hive.id} value={hive.code}>
                       {hive.code}
-                      {hive.location ? ` · ${hive.location}` : ""}
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -177,7 +176,6 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
                   {nucs.map((nuc) => (
                     <SelectItem key={nuc.id} value={nuc.number}>
                       {nuc.number}
-                      {nuc.location ? ` · ${nuc.location}` : ""}
                     </SelectItem>
                   ))}
                 </SelectGroup>
