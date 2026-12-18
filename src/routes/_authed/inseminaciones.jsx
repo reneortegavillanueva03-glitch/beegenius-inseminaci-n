@@ -54,6 +54,12 @@ function InseminationsPage() {
         { limit: 1 }
       );
       if (rest.items.length) return false;
+      // Se borran también las revisiones programadas de esa inseminación (días 3, 7 y 14)
+      await base44.entities.Task.deleteMany({
+        queenCode: insemination.queenCode,
+        type: "revision",
+        done: false,
+      });
       await base44.entities.Queen.update(insemination.queenId, {
         status: "virgen",
         inseminationDate: "",
@@ -63,6 +69,7 @@ function InseminationsPage() {
     onSuccess: (backToVirgin) => {
       queryClient.invalidateQueries({ queryKey: ["inseminations"] });
       queryClient.invalidateQueries({ queryKey: ["queens"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success(
         backToVirgin ? "Inseminación eliminada · la reina volvió a virgen" : "Inseminación eliminada"
       );
@@ -227,7 +234,7 @@ function InseminationsPage() {
         open={!!deleting}
         onOpenChange={(value) => !value && setDeleting(null)}
         title={`¿Eliminar la inseminación de ${deleting?.queenCode ?? ""}?`}
-        description="Se eliminará el registro de la inseminación. Si la reina no tiene otra inseminación registrada, volverá a estado virgen."
+        description="Se eliminará el registro y sus revisiones programadas de los días 3, 7 y 14. Si la reina no tiene otra inseminación registrada, volverá a estado virgen."
         busy={remove.isPending}
         onConfirm={() => remove.mutate(deleting)}
       />
