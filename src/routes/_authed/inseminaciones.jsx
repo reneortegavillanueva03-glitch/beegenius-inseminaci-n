@@ -45,10 +45,27 @@ function InseminationsPage() {
   });
 
   const remove = useMutation({
-    mutationFn: (id) => deleteWithAudit(base44.entities.Insemination, id, "Inseminaciones"),
-    onSuccess: () => {
+    mutationFn: async (insemination) => {
+      await deleteWithAudit(base44.entities.Insemination, insemination.id, "Inseminaciones");
+      // Sin inseminaciones registradas, la reina vuelve a estado virgen
+      if (!insemination.queenId) return false;
+      const rest = await base44.entities.Insemination.filter(
+        { queenId: insemination.queenId },
+        { limit: 1 }
+      );
+      if (rest.items.length) return false;
+      await base44.entities.Queen.update(insemination.queenId, {
+        status: "virgen",
+        inseminationDate: "",
+      });
+      return true;
+    },
+    onSuccess: (backToVirgin) => {
       queryClient.invalidateQueries({ queryKey: ["inseminations"] });
-      toast.success("Inseminación eliminada");
+      queryClient.invalidateQueries({ queryKey: ["queens"] });
+      toast.success(
+        backToVirgin ? "Inseminación eliminada · la reina volvió a virgen" : "Inseminación eliminada"
+      );
       setDeleting(null);
     },
     onError: () => toast.error("No se pudo eliminar la inseminación"),
@@ -210,9 +227,9 @@ function InseminationsPage() {
         open={!!deleting}
         onOpenChange={(value) => !value && setDeleting(null)}
         title={`¿Eliminar la inseminación de ${deleting?.queenCode ?? ""}?`}
-        description="Se eliminará el registro de la inseminación. La reina y sus revisiones no cambian."
+        description="Se eliminará el registro de la inseminación. Si la reina no tiene otra inseminación registrada, volverá a estado virgen."
         busy={remove.isPending}
-        onConfirm={() => remove.mutate(deleting.id)}
+        onConfirm={() => remove.mutate(deleting)}
       />
 
       <InseminationFormDialog
