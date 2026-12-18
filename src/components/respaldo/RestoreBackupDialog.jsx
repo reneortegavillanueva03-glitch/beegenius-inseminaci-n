@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { AlertTriangle, FileJson, Loader2, Upload } from "lucide-react";
+import { FileJson, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -22,20 +22,26 @@ const clean = (record) => {
   return data;
 };
 
+const norm = (value) => (value == null ? "" : String(value).trim().toLowerCase());
+
+// Firma de un registro para no duplicar los que ya existen.
+const recordKey = (entity, record) => {
+  const parts = (entity.unique ?? []).map((field) => norm(record[field]));
+  return parts.some(Boolean) ? parts.join("|") : `sig:${JSON.stringify(clean(record))}`;
+};
+
 export default function RestoreBackupDialog({ open, onOpenChange, onImported }) {
   const inputRef = useRef(null);
   const [fileName, setFileName] = useState("");
   const [groups, setGroups] = useState([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
-  const [confirmado, setConfirmado] = useState(false);
 
   const reset = () => {
     setFileName("");
     setGroups([]);
     setError("");
     setBusy("");
-    setConfirmado(false);
     if (inputRef.current) inputRef.current.value = "";
   };
 
@@ -61,24 +67,49 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
 
   const importar = async () => {
     setBusy("Preparando…");
-    let imported = 0;
+    let added = 0;
+    let skipped = 0;
     try {
       for (const group of groups) {
-        setBusy(`Reemplazando ${group.label}…`);
-        await base44.entities[group.key].deleteMany({});
-        for (let index = 0; index < group.records.length; index += CHUNK) {
-          await base44.entities[group.key].bulkCreate(
-            group.records.slice(index, index + CHUNK).map(clean)
-          );
+        setBusy(`Revisando ${group.label}…`);
+        const existing = await base44.entities[group.key].list({ limit: 1000 });
+
+        // Ajustes es un registro único: si ya hay uno configurado, no se toca.
+        if (!(group.unique ?? []).length && existing.items.length) {
+          skipped += group.records.length;
+          continue;
         }
-        imported += group.records.length;
+
+        const seen = new Set(existing.items.map((record) => recordKey(group, record)));
+        const nuevos = [];
+        for (const record of group.records) {
+          const key = recordKey(group, record);
+          if (seen.has(key)) {
+            skipped += 1;
+            continue;
+          }
+          seen.add(key);
+          nuevos.push(clean(record));
+        }
+
+        if (nuevos.length) {
+          setBusy(`Agregando ${group.label}…`);
+          for (let index = 0; index < nuevos.length; index += CHUNK) {
+            await base44.entities[group.key].bulkCreate(nuevos.slice(index, index + CHUNK));
+          }
+        }
+        added += nuevos.length;
       }
-      toast.success(`Base de datos reemplazada: ${imported} registros`);
+      toast.success(
+        `Respaldo cargado: ${added} ${added === 1 ? "registro nuevo" : "registros nuevos"}${
+          skipped ? ` · ${skipped} ya existían` : ""
+        }`
+      );
       onImported?.();
       onOpenChange(false);
       reset();
     } catch {
-      setError(`No se pudo completar el reemplazo. Se cargaron ${imported} registros.`);
+      setError(`No se pudo completar la carga. Se agregaron ${added} registros nuevos.`);
     } finally {
       setBusy("");
     }
@@ -97,7 +128,7 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
         <DialogHeader>
           <DialogTitle className="font-heading text-[17px] font-bold">Cargar respaldo</DialogTitle>
           <DialogDescription className="text-[12.5px]">
-            Sube el archivo JSON generado con «Respaldo completo». Los registros actuales se borran y el sistema queda igual al respaldo.
+            Sube el archivo JSON generado con «Respaldo completo». Solo se agregan los registros que todavía no existen: no se borra ni se reemplaza nada.
           </DialogDescription>
         </DialogHeader>
 
@@ -128,29 +159,15 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                <p className="text-[11.5px] leading-relaxed text-foreground">
-                  Se borran todos los registros actuales de estos módulos y se reemplazan por los del archivo.
-                  Los módulos que no vienen en el respaldo (finanzas, inventario, auditoría) no se modifican.
-                </p>
-              </div>
-              <label className="mt-3 flex cursor-pointer items-start gap-2 text-[12px] font-medium text-foreground">
-                <input
-                  type="checkbox"
-                  className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
-                  checked={confirmado}
-                  onChange={(event) => setConfirmado(event.target.checked)}
-                  disabled={!!busy}
-                />
-                Confirmo que se reemplacen los datos actuales.
-              </label>
+              <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
+                Los registros que ya estén en el sistema se omiten; el resto se agrega como nuevo.
+              </p>
             </>
           )}
 
           {error && (
             <p className="mt-3 flex items-start gap-1.5 text-[12px] font-medium text-destructive">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <FileJson className="mt-0.5 h-4 w-4 shrink-0" />
               {error}
             </p>
           )}
@@ -160,7 +177,7 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={!!busy}>
             Cancelar
           </Button>
-          <Button onClick={importar} disabled={!groups.length || !!busy || !confirmado}>
+          <Button onClick={importar} disabled={!groups.length || !!busy}>
             {busy ? (
               <>
                 <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
@@ -169,7 +186,7 @@ export default function RestoreBackupDialog({ open, onOpenChange, onImported }) 
             ) : (
               <>
                 <Upload className="mr-1.5 h-4 w-4" />
-                Reemplazar con {total} {total === 1 ? "registro" : "registros"}
+                Agregar {total} {total === 1 ? "registro" : "registros"}
               </>
             )}
           </Button>
