@@ -106,7 +106,10 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
   const selectedInsumo = insumos.find((item) => item.id === form.inventoryItemId);
 
   const { data: users = [] } = useAppUsers();
-  const technicianOptions = users.map((user) => ({ value: userLabel(user), label: userLabel(user) }));
+  // Solo las personas con puesto Técnico firman la inseminación
+  const technicianOptions = users
+    .filter((user) => user.puesto === "tecnico")
+    .map((user) => ({ value: userLabel(user), label: userLabel(user) }));
   if (form.technician && !technicianOptions.some((option) => option.value === form.technician)) {
     technicianOptions.unshift({ value: form.technician, label: form.technician });
   }
