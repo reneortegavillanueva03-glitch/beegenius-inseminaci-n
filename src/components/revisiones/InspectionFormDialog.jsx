@@ -9,6 +9,7 @@ import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { COLONY_OPTIONS, INSPECTION_TYPE_OPTIONS } from "@/lib/labels";
 import InspectionPhotos from "@/components/revisiones/InspectionPhotos";
+import useAppUsers, { userLabel } from "@/lib/useAppUsers";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -71,6 +72,15 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
   const [uploading, setUploading] = useState(false);
+
+  const { data: users = [] } = useAppUsers();
+  const responsibleOptions = [...new Set(users.map((user) => userLabel(user)))].map((label) => ({
+    value: label,
+    label,
+  }));
+  if (form.technician && !responsibleOptions.some((option) => option.value === form.technician)) {
+    responsibleOptions.unshift({ value: form.technician, label: form.technician });
+  }
 
   const uploadPhotos = async (event) => {
     const files = [...event.target.files].slice(0, 4);
@@ -268,7 +278,22 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
           />
         </Field>
         <Field label="Responsable">
-          <Input value={form.technician} onChange={(e) => set("technician", e.target.value)} placeholder="Nombre" />
+          <Select
+            value={form.technician || "none"}
+            onValueChange={(v) => set("technician", v === "none" ? "" : v)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona responsable" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin responsable</SelectItem>
+              {responsibleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
       </div>
       <Field label="Fotos del cuadro de cría" hint="Hasta 4 imágenes por revisión.">

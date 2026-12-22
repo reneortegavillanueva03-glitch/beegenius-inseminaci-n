@@ -10,6 +10,7 @@ import FormDialog from "@/components/common/FormDialog";
 import StatusBadge from "@/components/common/StatusBadge";
 import { VARROA_METHOD_OPTIONS } from "@/lib/labels";
 import { UMBRAL_VARROA, VARROA_LEVEL, varroaLevel, varroaPercent } from "@/lib/varroa";
+import useAppUsers, { userLabel } from "@/lib/useAppUsers";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -55,6 +56,15 @@ export default function VarroaFormDialog({ open, onOpenChange, check }) {
   }, [open, check]);
 
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const { data: users = [] } = useAppUsers();
+  const responsibleOptions = [...new Set(users.map((user) => userLabel(user)))].map((label) => ({
+    value: label,
+    label,
+  }));
+  if (form.technician && !responsibleOptions.some((option) => option.value === form.technician)) {
+    responsibleOptions.unshift({ value: form.technician, label: form.technician });
+  }
 
   const percent = varroaPercent({ beesCount: form.beesCount, mitesCount: form.mitesCount });
   const threshold = form.threshold === "" ? UMBRAL_VARROA : Number(form.threshold);
@@ -164,11 +174,22 @@ export default function VarroaFormDialog({ open, onOpenChange, check }) {
           />
         </Field>
         <Field label="Responsable">
-          <Input
-            value={form.technician}
-            onChange={(e) => set("technician", e.target.value)}
-            placeholder="Nombre del técnico"
-          />
+          <Select
+            value={form.technician || "none"}
+            onValueChange={(v) => set("technician", v === "none" ? "" : v)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona responsable" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin responsable</SelectItem>
+              {responsibleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
       </div>
 
