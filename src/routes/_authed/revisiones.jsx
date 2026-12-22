@@ -14,6 +14,7 @@ import InspectionFormDialog from "@/components/revisiones/InspectionFormDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { COLONY, INSPECTION_TYPE, fmtDate } from "@/lib/labels";
+import { VARROA_LEVEL, varroaLevel, varroaPercent } from "@/lib/varroa";
 
 export const Route = createFileRoute("/_authed/revisiones")({
   head: () => ({ meta: [{ title: "Revisiones de campo · Apiario" }] }),
@@ -37,6 +38,22 @@ function InspectionsPage() {
       const page = await base44.entities.HiveInspection.filter(query, { sort: "-date", limit: 200 });
       return page.items;
     },
+  });
+
+  // El nivel de varroa vive en su propio módulo: aquí solo se muestra el último monitoreo de cada colmena.
+  const { data: varroaChecks = [] } = useQuery({
+    queryKey: ["varroa-checks", "latest"],
+    queryFn: async () => {
+      const page = await base44.entities.VarroaCheck.list({ sort: "-date", limit: 300 });
+      return page.items;
+    },
+  });
+
+  const latestVarroa = {};
+  varroaChecks.forEach((check) => {
+    if (!check.hiveCode || latestVarroa[check.hiveCode] != null) return;
+    const percent = varroaPercent(check) ?? check.percent ?? null;
+    if (percent != null) latestVarroa[check.hiveCode] = percent;
   });
 
   const remove = useMutation({
@@ -64,7 +81,7 @@ function InspectionsPage() {
       <PageHeader
         eyebrow="Operación"
         title="Revisiones de campo"
-        description="Libro de inspecciones por colmena: cría, reservas, reina vista, celdas reales y varroa observada."
+        description="Libro de inspecciones por colmena: cría, reservas, reina vista y celdas reales. El nivel de varroa se registra en su módulo."
         actions={
           <Button onClick={openNew}>
             <Plus className="mr-1.5 h-4 w-4" />
@@ -97,7 +114,7 @@ function InspectionsPage() {
           <EmptyState
             icon={ClipboardList}
             title="Todavía no hay revisiones registradas"
-            description="Anota cada inspección: panales con cría y miel, reina vista, celdas reales y nivel de varroa."
+            description="Anota cada inspección: panales con cría y miel, reina vista y celdas reales."
             action={
               <Button onClick={openNew}>
                 <Plus className="mr-1.5 h-4 w-4" />
@@ -110,7 +127,7 @@ function InspectionsPage() {
             <table className="w-full min-w-[940px] text-left">
               <thead>
                 <tr className="border-b bg-secondary/50">
-                  {["Fecha", "Colmena / Núcleo", "Tipo", "Colonia", "Cría", "Miel", "Reina", "Celdas", "Varroa", "Fotos", ""].map(
+                  {["Fecha", "Colmena / Núcleo", "Tipo", "Colonia", "Cría", "Miel", "Reina", "Celdas", "Varroa (último)", "Fotos", ""].map(
                     (head, index) => (
                       <th
                         key={head || `col-${index}`}
@@ -140,8 +157,18 @@ function InspectionsPage() {
                     <td className="num px-5 py-3 text-[12.5px] text-foreground/80">{item.honeyFrames ?? "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{yesNo(item.queenSeen)}</td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{yesNo(item.queenCells)}</td>
-                    <td className="num px-5 py-3 text-[12.5px] text-foreground/80">
-                      {item.varroaCount == null ? "—" : `${item.varroaCount} %`}
+                    <td className="px-5 py-3">
+                      {latestVarroa[item.hiveCode] == null ? (
+                        <span className="text-[12px] text-muted-foreground">—</span>
+                      ) : (
+                        <span
+                          className={`num inline-flex rounded-md px-1.5 py-0.5 text-[11px] font-semibold ${
+                            VARROA_LEVEL[varroaLevel(latestVarroa[item.hiveCode])].className
+                          }`}
+                        >
+                          {latestVarroa[item.hiveCode]} %
+                        </span>
+                      )}
                     </td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">
                       {item.photoUris?.length ? (
@@ -167,7 +194,10 @@ function InspectionsPage() {
                             { label: "Panales con miel", value: item.honeyFrames },
                             { label: "Reina vista", value: yesNo(item.queenSeen) },
                             { label: "Celdas reales", value: yesNo(item.queenCells) },
-                            { label: "Varroa (ácaros / 100 abejas)", value: item.varroaCount },
+                            {
+                              label: "Varroa (último monitoreo)",
+                              value: latestVarroa[item.hiveCode] == null ? null : `${latestVarroa[item.hiveCode]} %`,
+                            },
                             { label: "Responsable", value: item.technician },
                             { label: "Fotos", value: item.photoUris?.length ? `${item.photoUris.length} adjuntas` : null },
                             { label: "Notas", value: item.notes },

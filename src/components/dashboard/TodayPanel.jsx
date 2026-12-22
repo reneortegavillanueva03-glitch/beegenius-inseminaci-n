@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Activity, AlertTriangle, ArrowRight, Bug, CheckCircle2, Crown, ListChecks, Pill, ShoppingCart, Syringe } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { needsReplacement } from "@/lib/queenMarking";
+import { varroaPercent } from "@/lib/varroa";
 
 const VARROA_LIMIT = 3;
 
@@ -25,14 +26,14 @@ export default function TodayPanel() {
   const { data: alerts = [], isLoading } = useQuery({
     queryKey: ["today-alerts", today],
     queryFn: async () => {
-      const [dronesPage, queensPage, pendingIns, tasksPage, ordersPage, inspectionsPage, treatmentsPage] =
+      const [dronesPage, queensPage, pendingIns, tasksPage, ordersPage, varroaPage, treatmentsPage] =
         await Promise.all([
           base44.entities.Drone.list({ sort: "code", limit: 300 }),
           base44.entities.Queen.list({ sort: "code", limit: 500 }),
           base44.entities.Insemination.count({ result: "pendiente" }),
           base44.entities.Task.filter({ done: false }, { sort: "dueDate", limit: 200 }),
           base44.entities.QueenOrder.list({ sort: "-created_date", limit: 200 }),
-          base44.entities.HiveInspection.list({ sort: "-date", limit: 300 }),
+          base44.entities.VarroaCheck.list({ sort: "-date", limit: 300 }),
           base44.entities.Treatment.list({ sort: "-date", limit: 200 }),
         ]);
 
@@ -103,18 +104,21 @@ export default function TodayPanel() {
       }
 
       const latestByHive = new Map();
-      inspectionsPage.items.forEach((inspection) => {
-        const previous = latestByHive.get(inspection.hiveCode);
-        if (!previous || String(inspection.date) > String(previous.date)) latestByHive.set(inspection.hiveCode, inspection);
+      varroaPage.items.forEach((check) => {
+        const previous = latestByHive.get(check.hiveCode);
+        if (!previous || String(check.date) > String(previous.date)) latestByHive.set(check.hiveCode, check);
       });
-      const highVarroa = [...latestByHive.values()].filter((item) => Number(item.varroaCount) >= VARROA_LIMIT).length;
+      const highVarroa = [...latestByHive.values()].filter((check) => {
+        const percent = varroaPercent(check) ?? check.percent;
+        return percent != null && Number(percent) >= VARROA_LIMIT;
+      }).length;
       if (highVarroa > 0) {
         list.push({
           tone: "red",
           icon: Activity,
           title: `${highVarroa} ${highVarroa === 1 ? "colmena supera" : "colmenas superan"} el umbral de varroa`,
-          detail: `Última revisión por encima del ${VARROA_LIMIT} %.`,
-          to: "/revisiones",
+          detail: `Último monitoreo por encima del ${VARROA_LIMIT} %.`,
+          to: "/varroa",
         });
       }
 

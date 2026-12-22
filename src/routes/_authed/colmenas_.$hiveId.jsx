@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ClipboardList, Crown, Droplets, MapPin, Pill } from "lucide-react";
+import { Activity, ArrowLeft, ClipboardList, Crown, Droplets, MapPin, Pill } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
 import { HIVE_STATUS, INSPECTION_TYPE, QUEEN_CHANGE_REASON, fmtDate } from "@/lib/labels";
+import { varroaPercent } from "@/lib/varroa";
 
 export const Route = createFileRoute("/_authed/colmenas_/$hiveId")({
   head: () => ({ meta: [{ title: "Ficha de colmena · Apiario" }] }),
@@ -20,12 +21,13 @@ function HiveDetailPage() {
     queryKey: ["hive-detail", hiveId],
     queryFn: async () => {
       const hive = await base44.entities.Hive.get(hiveId);
-      const [inspections, treatments, harvests, queens, queenChanges] = await Promise.all([
+      const [inspections, treatments, harvests, queens, queenChanges, varroaChecks] = await Promise.all([
         base44.entities.HiveInspection.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
         base44.entities.Treatment.filter({ target: hive.code }, { sort: "-date", limit: 50 }),
         base44.entities.Harvest.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
         base44.entities.Queen.list({ sort: "-created_date", limit: 300 }),
         base44.entities.QueenChange.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
+        base44.entities.VarroaCheck.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
       ]);
       return {
         hive,
@@ -34,6 +36,7 @@ function HiveDetailPage() {
         harvests: harvests.items,
         queens: queens.items,
         queenChanges: queenChanges.items,
+        varroaChecks: varroaChecks.items,
       };
     },
   });
@@ -65,13 +68,22 @@ function HiveDetailPage() {
       detail: [
         item.broodFrames != null ? `${item.broodFrames} panales de cría` : null,
         item.honeyFrames != null ? `${item.honeyFrames} de miel` : null,
-        item.varroaCount != null ? `varroa ${item.varroaCount} %` : null,
         item.photoUris?.length ? `${item.photoUris.length} foto(s)` : null,
         item.technician,
       ]
         .filter(Boolean)
         .join(" · "),
     })),
+    ...(data?.varroaChecks ?? []).map((item) => {
+      const percent = varroaPercent(item) ?? item.percent;
+      return {
+        id: `v-${item.id}`,
+        date: item.date,
+        icon: Activity,
+        title: `Varroa · ${percent == null ? "sin dato" : `${percent} %`}`,
+        detail: [item.technician, item.notes].filter(Boolean).join(" · "),
+      };
+    }),
     ...(data?.treatments ?? []).map((item) => ({
       id: `t-${item.id}`,
       date: item.date,

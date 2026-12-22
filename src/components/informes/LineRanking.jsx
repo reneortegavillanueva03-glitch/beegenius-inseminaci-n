@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import { varroaPercent } from "@/lib/varroa";
 
 const norm = (value) => (value ?? "").toString().trim().toLowerCase();
 
@@ -7,11 +8,11 @@ export default function LineRanking() {
   const { data: rows = [] } = useQuery({
     queryKey: ["line-ranking"],
     queryFn: async () => {
-      const [queens, harvests, inseminations, inspections, hives] = await Promise.all([
+      const [queens, harvests, inseminations, varroaChecks, hives] = await Promise.all([
         base44.entities.Queen.list({ sort: "code", limit: 300 }),
         base44.entities.Harvest.list({ sort: "-date", limit: 500 }),
         base44.entities.Insemination.list({ sort: "-date", limit: 500 }),
-        base44.entities.HiveInspection.list({ sort: "-date", limit: 500 }),
+        base44.entities.VarroaCheck.list({ sort: "-date", limit: 500 }),
         base44.entities.Hive.list({ sort: "code", limit: 300 }),
       ]);
 
@@ -53,12 +54,13 @@ export default function LineRanking() {
         if (insemination.result === "aceptada") item.accepted += 1;
       });
 
-      (inspections.items ?? []).forEach((inspection) => {
-        if (inspection.varroaCount == null) return;
-        const line = lineOfHive.get(norm(inspection.hiveCode));
+      (varroaChecks.items ?? []).forEach((check) => {
+        const percent = varroaPercent(check) ?? check.percent;
+        if (percent == null) return;
+        const line = lineOfHive.get(norm(check.hiveCode));
         if (!line) return;
         const item = row(line);
-        item.varroaSum += Number(inspection.varroaCount) || 0;
+        item.varroaSum += Number(percent) || 0;
         item.varroaCount += 1;
       });
 
@@ -83,7 +85,7 @@ export default function LineRanking() {
       </div>
       {rows.length === 0 ? (
         <p className="px-5 pb-5 text-[12.5px] text-muted-foreground">
-          Aún no hay datos por línea: registra cosechas, inseminaciones y revisiones.
+          Aún no hay datos por línea: registra cosechas, inseminaciones y monitoreos de varroa.
         </p>
       ) : (
         <div className="overflow-x-auto">

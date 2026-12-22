@@ -22,7 +22,6 @@ const EMPTY = {
   honeyFrames: "",
   queenSeen: "",
   queenCells: "",
-  varroaCount: "",
   technician: "",
   photoUris: [],
   notes: "",
@@ -61,7 +60,6 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
             honeyFrames: inspection.honeyFrames ?? "",
             queenSeen: inspection.queenSeen == null ? "" : inspection.queenSeen ? "si" : "no",
             queenCells: inspection.queenCells == null ? "" : inspection.queenCells ? "si" : "no",
-            varroaCount: inspection.varroaCount ?? "",
             technician: inspection.technician ?? "",
             photoUris: inspection.photoUris ?? [],
             notes: inspection.notes ?? "",
@@ -147,7 +145,6 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
       honeyFrames: form.honeyFrames === "" ? undefined : Number(form.honeyFrames),
       queenSeen: form.queenSeen === "" ? undefined : form.queenSeen === "si",
       queenCells: form.queenCells === "" ? undefined : form.queenCells === "si",
-      varroaCount: form.varroaCount === "" ? undefined : Number(form.varroaCount),
       technician: form.technician,
       photoUris: form.photoUris ?? [],
       notes: form.notes,
@@ -159,7 +156,7 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
       open={open}
       onOpenChange={onOpenChange}
       title={inspection ? "Editar revisión" : "Nueva revisión de campo"}
-      description="Lo que se ve en la colmena: cría, reservas, reina, celdas reales y varroa."
+      description="Lo que se ve en la colmena: cría, reservas, reina y celdas reales."
       onSubmit={submit}
       submitting={mutation.isPending}
     >
@@ -267,16 +264,6 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
             </SelectContent>
           </Select>
         </Field>
-        <Field label="Varroa (ácaros / 100 abejas)">
-          <Input
-            type="number"
-            step="0.1"
-            min="0"
-            value={form.varroaCount}
-            onChange={(e) => set("varroaCount", e.target.value)}
-            placeholder="2.5"
-          />
-        </Field>
         <Field label="Responsable">
           <Select
             value={form.technician || "none"}
@@ -296,6 +283,10 @@ export default function InspectionFormDialog({ open, onOpenChange, inspection, d
           </Select>
         </Field>
       </div>
+      <p className="rounded-lg bg-secondary/60 px-3 py-2 text-[11.5px] leading-relaxed text-muted-foreground">
+        El nivel de varroa no se anota en la revisión: se registra una sola vez en el módulo Varroa, con el conteo de
+        la muestra.
+      </p>
       <Field label="Fotos del cuadro de cría" hint="Hasta 4 imágenes por revisión.">
         <div className="space-y-2">
           <input
