@@ -12,14 +12,12 @@
         "varroa",
         "nosema",
         "loque",
-        "alimentacion",
         "otro"
       ],
       "enumColors": [
         "red",
         "purple",
         "yellow",
-        "green",
         "gray"
       ],
       "default": "varroa"

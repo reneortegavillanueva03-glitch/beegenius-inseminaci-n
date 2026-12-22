@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
-import { FEEDING_TYPE_OPTIONS, FEEDING_UNIT } from "@/lib/labels";
+import { FEEDING_TYPE, FEEDING_TYPE_OPTIONS, FEEDING_UNIT } from "@/lib/labels";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -21,6 +21,7 @@ const EMPTY = {
   cost: "",
   technician: "",
   notes: "",
+  nextDose: "",
 };
 
 export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
@@ -63,12 +64,22 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
   const isSyrup = form.type === "jarabe";
 
   const mutation = useMutation({
-    mutationFn: (payload) =>
-      feeding
-        ? base44.entities.Feeding.update(feeding.id, payload)
-        : base44.entities.Feeding.create(payload),
+    mutationFn: async ({ nextDose, ...payload }) => {
+      if (feeding) return base44.entities.Feeding.update(feeding.id, payload);
+      const created = await base44.entities.Feeding.create(payload);
+      if (nextDose) {
+        await base44.entities.Task.create({
+          title: `Alimentación: ${FEEDING_TYPE[payload.type]?.label ?? payload.type} · ${payload.hiveCode}`,
+          type: "alimentacion",
+          dueDate: nextDose,
+          notes: `Siguiente dosis después de la del ${payload.date}.`,
+        });
+      }
+      return created;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["feedings"] });
+      queryClient.invalidateQueries({ queryKey: ["tasks"] });
       toast.success(feeding ? "Alimentación actualizada" : "Alimentación registrada");
       onOpenChange(false);
     },
@@ -174,6 +185,11 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
             placeholder="Nombre del técnico"
           />
         </Field>
+        {!feeding && (
+          <Field label="Próxima dosis (crea tarea)">
+            <Input type="date" value={form.nextDose} onChange={(e) => set("nextDose", e.target.value)} />
+          </Field>
+        )}
       </div>
 
       <Field label="Notas">

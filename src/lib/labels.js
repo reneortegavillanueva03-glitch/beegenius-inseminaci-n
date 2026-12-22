@@ -136,7 +136,6 @@ export const TREATMENT_TYPE = {
   varroa: { label: "Varroa", className: "bg-[hsl(4_70%_95%)] text-[hsl(4_65%_40%)]" },
   nosema: { label: "Nosema", className: "bg-[hsl(270_35%_94%)] text-[hsl(270_35%_38%)]" },
   loque: { label: "Loque", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
-  alimentacion: { label: "Alimentación", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
   otro: { label: "Otro", className: "bg-secondary text-foreground/70" },
 };
 
