@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { FEEDING_TYPE, FEEDING_TYPE_OPTIONS, FEEDING_UNIT } from "@/lib/labels";
+import useAppUsers, { userLabel } from "@/lib/useAppUsers";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -70,6 +71,15 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
   };
 
   const isSyrup = form.type === "jarabe";
+
+  const { data: users = [] } = useAppUsers();
+  const responsibleOptions = [...new Set(users.map((user) => userLabel(user)))].map((label) => ({
+    value: label,
+    label,
+  }));
+  if (form.technician && !responsibleOptions.some((option) => option.value === form.technician)) {
+    responsibleOptions.unshift({ value: form.technician, label: form.technician });
+  }
 
   const mutation = useMutation({
     mutationFn: async ({ nextDose, ...payload }) => {
@@ -203,11 +213,22 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
           />
         </Field>
         <Field label="Responsable">
-          <Input
-            value={form.technician}
-            onChange={(e) => set("technician", e.target.value)}
-            placeholder="Nombre del técnico"
-          />
+          <Select
+            value={form.technician || "none"}
+            onValueChange={(v) => set("technician", v === "none" ? "" : v)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Selecciona responsable" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin responsable</SelectItem>
+              {responsibleOptions.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
         {!feeding && (
           <Field label="Próxima dosis (crea tarea)">
