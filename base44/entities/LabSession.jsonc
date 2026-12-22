@@ -1,0 +1,108 @@
+{
+  "type": "object",
+  "name": "LabSession",
+  "properties": {
+    "code": {
+      "type": "string",
+      "description": "C\u00f3digo de la sesi\u00f3n de laboratorio, por ejemplo APN-SL-01"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la sesi\u00f3n"
+    },
+    "technician": {
+      "type": "string",
+      "description": "T\u00e9cnico responsable de la sesi\u00f3n"
+    },
+    "startTime": {
+      "type": "string",
+      "description": "Hora de inicio (HH:MM)"
+    },
+    "endTime": {
+      "type": "string",
+      "description": "Hora de cierre (HH:MM)"
+    },
+    "temperature": {
+      "type": "number",
+      "description": "Temperatura del laboratorio en grados Celsius"
+    },
+    "humidity": {
+      "type": "number",
+      "description": "Humedad relativa del laboratorio en porcentaje"
+    },
+    "equipment": {
+      "type": "string",
+      "description": "Equipo usado: jeringa, gancho ventral, aguja"
+    },
+    "calibrationDate": {
+      "type": "string",
+      "format": "date",
+      "description": "\u00daltima calibraci\u00f3n del equipo de inseminaci\u00f3n"
+    },
+    "droneCode": {
+      "type": "string",
+      "description": "Lote de z\u00e1nganos reservado para la sesi\u00f3n"
+    },
+    "collectionCode": {
+      "type": "string",
+      "description": "Colecta de semen usada en la sesi\u00f3n"
+    },
+    "queensPlanned": {
+      "type": "number",
+      "description": "Reinas previstas para la sesi\u00f3n"
+    },
+    "queensInseminated": {
+      "type": "number",
+      "description": "Reinas efectivamente inseminadas"
+    },
+    "supplies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          }
+        }
+      },
+      "description": "Insumos de laboratorio consumidos en la sesi\u00f3n"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "planificada",
+        "en_curso",
+        "cerrada"
+      ],
+      "enumColors": [
+        "yellow",
+        "blue",
+        "green"
+      ],
+      "default": "planificada"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "code",
+    "date"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

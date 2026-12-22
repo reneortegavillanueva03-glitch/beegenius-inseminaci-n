@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Syringe, Trash2 } from "lucide-react";
+import { FlaskConical, Pencil, Plus, Syringe, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { deleteWithAudit } from "@/lib/audit";
@@ -10,10 +10,11 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import InseminationFormDialog from "@/components/inseminations/InseminationFormDialog";
+import BiologicalControlDialog from "@/components/inseminations/BiologicalControlDialog";
 import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { RESULT, RESULT_OPTIONS, fmtDate } from "@/lib/labels";
+import { BROOD_PATTERN, REJECTION_REASON, RESULT, RESULT_OPTIONS, fmtDate } from "@/lib/labels";
 
 export const Route = createFileRoute("/_authed/inseminaciones")({
   head: () => ({ meta: [{ title: "Inseminaciones · Apiario" }] }),
@@ -25,6 +26,7 @@ function InseminationsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [controlling, setControlling] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: inseminations = [], isLoading } = useQuery({
@@ -181,6 +183,11 @@ function InseminationsPage() {
                     </td>
                     <td className="px-5 py-3">
                       <StatusBadge value={item.result} map={RESULT} />
+                      {item.rejectionReason && (
+                        <p className="mt-0.5 text-[10.5px] text-muted-foreground">
+                          {REJECTION_REASON[item.rejectionReason]?.label ?? item.rejectionReason}
+                        </p>
+                      )}
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
@@ -206,9 +213,47 @@ function InseminationsPage() {
                             { label: "Técnico", value: item.technician },
                             { label: "Resultado", value: RESULT[item.result]?.label ?? item.result },
                             { label: "Postura", value: fmtDate(item.layingDate) },
+                            { label: "Sesión de laboratorio", value: item.sessionCode },
+                            { label: "Humedad", value: item.humidity ? `${item.humidity}%` : "" },
+                            { label: "CO₂ real", value: item.co2RealMinutes ? `${item.co2RealMinutes} min` : "" },
+                            { label: "Reinseminación", value: item.reinsemination ? "Sí" : "No" },
+                            { label: "Incidencias", value: item.incidents },
+                            { label: "Colecta de semen", value: item.collectionCode },
+                            {
+                              label: "Conservación del semen",
+                              value: item.storageTemp ? `${item.storageTemp} °C` : "",
+                            },
+                            { label: "Semen diluido", value: item.diluted ? "Sí" : "No" },
+                            { label: "Merma de semen", value: item.semenWaste ? `${item.semenWaste} µl` : "" },
+                            { label: "Costo de insumos", value: item.cost ? `S/ ${item.cost}` : "" },
+                            { label: "Causa del rechazo", value: REJECTION_REASON[item.rejectionReason]?.label ?? "" },
+                            { label: "Fecha del control", value: fmtDate(item.controlDate) },
+                            {
+                              label: "Espermateca",
+                              value: item.spermathecaFill ? `${item.spermathecaFill}%` : "",
+                            },
+                            {
+                              label: "Espermatozoides",
+                              value: item.spermCount ? `${item.spermCount} millones` : "",
+                            },
+                            {
+                              label: "Cría de zánganos",
+                              value: item.droneBroodPercent ? `${item.droneBroodPercent}%` : "",
+                            },
+                            { label: "Patrón de postura", value: BROOD_PATTERN[item.broodPattern]?.label ?? "" },
+                            { label: "Control biológico", value: item.controlNotes },
                             { label: "Notas", value: item.notes },
                           ]}
                         />
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8"
+                          title="Control biológico"
+                          onClick={() => setControlling(item)}
+                        >
+                          <FlaskConical className="h-3.5 w-3.5" />
+                        </Button>
                         <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(item)}>
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
@@ -244,6 +289,12 @@ function InseminationsPage() {
         onOpenChange={setDialogOpen}
         queens={queens}
         insemination={editing}
+      />
+
+      <BiologicalControlDialog
+        open={!!controlling}
+        onOpenChange={(value) => !value && setControlling(null)}
+        insemination={controlling}
       />
     </>
   );

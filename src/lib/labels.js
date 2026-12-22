@@ -242,3 +242,41 @@ export function fmtShortDate(value) {
   if (Number.isNaN(date.getTime())) return value;
   return date.toLocaleDateString("es-PE", { day: "2-digit", month: "short", timeZone: "UTC" });
 }
+
+export const REJECTION_REASON = {
+  reina_no_acepto: { label: "La reina no fue aceptada" },
+  semen_insuficiente: { label: "Semen insuficiente" },
+  dano_aparato: { label: "Daño en el aparato reproductor" },
+  temperatura_fuera_rango: { label: "Temperatura fuera de rango" },
+  co2_excesivo: { label: "Narcosis con CO₂ excesiva" },
+  dosis_perdida: { label: "Dosis perdida en la maniobra" },
+  contaminacion: { label: "Contaminación del semen" },
+  otro: { label: "Otro motivo" },
+};
+
+export const REJECTION_REASON_OPTIONS = Object.entries(REJECTION_REASON).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+export const BROOD_PATTERN = {
+  compacta: { label: "Compacta", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+  irregular: { label: "Irregular", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  sin_cria: { label: "Sin cría", className: "bg-secondary text-foreground/70" },
+};
+
+export const BROOD_PATTERN_OPTIONS = Object.entries(BROOD_PATTERN).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+export const LAB_SESSION_STATUS = {
+  planificada: { label: "Planificada", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  en_curso: { label: "En curso", className: "bg-[hsl(203_30%_93%)] text-[hsl(203_35%_32%)]" },
+  cerrada: { label: "Cerrada", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+};
+
+export const LAB_SESSION_STATUS_OPTIONS = Object.entries(LAB_SESSION_STATUS).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));

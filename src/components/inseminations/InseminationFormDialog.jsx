@@ -6,6 +6,7 @@ import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,8 @@ function today() {
 
 const norm = (value) => (value ?? "").toString().trim().toLowerCase();
 
+const num = (value) => (value === "" || value === undefined || value === null ? undefined : Number(value));
+
 const EMPTY = {
   queenId: "",
   date: today(),
@@ -36,6 +39,16 @@ const EMPTY = {
   doseType: "simple",
   semenMotility: "",
   technician: "",
+  sessionCode: "",
+  humidity: "",
+  co2RealMinutes: "",
+  reinsemination: false,
+  incidents: "",
+  collectionCode: "",
+  storageTemp: "",
+  diluted: false,
+  semenWaste: "",
+  cost: "",
   result: "pendiente",
   inventoryItemId: "",
   inventoryQty: "1",
@@ -65,6 +78,16 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             doseType: insemination.doseType ?? "simple",
             semenMotility: insemination.semenMotility ?? "",
             technician: insemination.technician ?? "",
+            sessionCode: insemination.sessionCode ?? "",
+            humidity: insemination.humidity ?? "",
+            co2RealMinutes: insemination.co2RealMinutes ?? "",
+            reinsemination: !!insemination.reinsemination,
+            incidents: insemination.incidents ?? "",
+            collectionCode: insemination.collectionCode ?? "",
+            storageTemp: insemination.storageTemp ?? "",
+            diluted: !!insemination.diluted,
+            semenWaste: insemination.semenWaste ?? "",
+            cost: insemination.cost ?? "",
             result: insemination.result ?? "pendiente",
             inventoryItemId: insemination.inventoryItemId ?? "",
             inventoryQty: insemination.inventoryQty ?? "1",
@@ -104,6 +127,15 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
     },
   });
   const selectedInsumo = insumos.find((item) => item.id === form.inventoryItemId);
+
+  // Colectas de semen disponibles para atar la dosis a su origen
+  const { data: collections = [] } = useQuery({
+    queryKey: ["semen-collections"],
+    queryFn: async () => {
+      const page = await base44.entities.SemenCollection.list({ sort: "-date", limit: 100 });
+      return page.items;
+    },
+  });
 
   const { data: users = [] } = useAppUsers();
   // Solo las personas con puesto Técnico firman la inseminación
@@ -305,6 +337,16 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
       doseType: form.doseType || "simple",
       semenMotility: form.semenMotility ? Number(form.semenMotility) : undefined,
       technician: form.technician,
+      sessionCode: form.sessionCode,
+      humidity: num(form.humidity),
+      co2RealMinutes: num(form.co2RealMinutes),
+      reinsemination: !!form.reinsemination,
+      incidents: form.incidents,
+      collectionCode: form.collectionCode,
+      storageTemp: num(form.storageTemp),
+      diluted: !!form.diluted,
+      semenWaste: num(form.semenWaste),
+      cost: num(form.cost),
       result: form.result,
       inventoryItemId: selectedInsumo?.id ?? "",
       inventoryItemName: selectedInsumo?.name ?? "",
@@ -486,6 +528,99 @@ export default function InseminationFormDialog({ open, onOpenChange, queens = []
             value={form.inventoryQty}
             onChange={(e) => set("inventoryQty", e.target.value)}
             disabled={!selectedInsumo || !!insemination}
+          />
+        </Field>
+        <p className="eyebrow sm:col-span-2">Protocolo de laboratorio</p>
+        <Field label="Sesión de laboratorio">
+          <Input
+            value={form.sessionCode}
+            onChange={(e) => set("sessionCode", e.target.value)}
+            placeholder="APN-SL-01"
+          />
+        </Field>
+        <Field label="Humedad del laboratorio (%)">
+          <Input
+            type="number"
+            min="0"
+            max="100"
+            value={form.humidity}
+            onChange={(e) => set("humidity", e.target.value)}
+            placeholder="55"
+          />
+        </Field>
+        <Field label="CO₂ real medido (min)" hint="Tiempo del cronómetro de la sesión">
+          <Input
+            type="number"
+            step="0.5"
+            min="0"
+            value={form.co2RealMinutes}
+            onChange={(e) => set("co2RealMinutes", e.target.value)}
+            placeholder="4.5"
+          />
+        </Field>
+        <Field label="Reinseminación" hint="Segunda dosis a las 24 a 48 horas">
+          <div className="flex h-9 items-center">
+            <Switch checked={form.reinsemination} onCheckedChange={(v) => set("reinsemination", v)} />
+          </div>
+        </Field>
+        <Field label="Incidencias del protocolo" className="sm:col-span-2">
+          <Input
+            value={form.incidents}
+            onChange={(e) => set("incidents", e.target.value)}
+            placeholder="Sin incidencias"
+          />
+        </Field>
+        <p className="eyebrow sm:col-span-2">Trazabilidad del semen</p>
+        <Field label="Colecta de origen">
+          <Select
+            value={form.collectionCode || "none"}
+            onValueChange={(v) => set("collectionCode", v === "none" ? "" : v)}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder="Sin colecta" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">Sin colecta</SelectItem>
+              {collections.map((collection) => (
+                <SelectItem key={collection.id} value={collection.code}>
+                  {[collection.code, collection.droneLine].filter(Boolean).join(" · ")}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field label="Conservación (°C)">
+          <Input
+            type="number"
+            step="0.1"
+            value={form.storageTemp}
+            onChange={(e) => set("storageTemp", e.target.value)}
+            placeholder="16"
+          />
+        </Field>
+        <Field label="Semen diluido">
+          <div className="flex h-9 items-center">
+            <Switch checked={form.diluted} onCheckedChange={(v) => set("diluted", v)} />
+          </div>
+        </Field>
+        <Field label="Merma de semen (µl)" hint="Semen perdido en la maniobra">
+          <Input
+            type="number"
+            step="0.1"
+            min="0"
+            value={form.semenWaste}
+            onChange={(e) => set("semenWaste", e.target.value)}
+            placeholder="0.3"
+          />
+        </Field>
+        <Field label="Costo de insumos (S/)">
+          <Input
+            type="number"
+            step="0.01"
+            min="0"
+            value={form.cost}
+            onChange={(e) => set("cost", e.target.value)}
+            placeholder="4.50"
           />
         </Field>
         <Field label="Resultado">

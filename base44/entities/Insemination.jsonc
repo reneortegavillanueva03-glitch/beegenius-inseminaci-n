@@ -35,6 +35,48 @@
       "type": "number",
       "description": "Minutos de anestesia con CO2"
     },
+    "co2RealMinutes": {
+      "type": "number",
+      "description": "Tiempo real de narcosis medido con el cron\u00f3metro de la sesi\u00f3n"
+    },
+    "humidity": {
+      "type": "number",
+      "description": "Humedad relativa del laboratorio en porcentaje"
+    },
+    "reinsemination": {
+      "type": "boolean",
+      "default": false,
+      "description": "La reina recibi\u00f3 una segunda dosis a las 24 a 48 horas"
+    },
+    "incidents": {
+      "type": "string",
+      "description": "Incidencias del protocolo: sangrado, lesi\u00f3n, dosis perdida"
+    },
+    "sessionCode": {
+      "type": "string",
+      "description": "Sesi\u00f3n de laboratorio a la que pertenece la inseminaci\u00f3n"
+    },
+    "collectionCode": {
+      "type": "string",
+      "description": "Colecta de semen de la que sali\u00f3 la dosis"
+    },
+    "storageTemp": {
+      "type": "number",
+      "description": "Temperatura de conservaci\u00f3n del semen en grados Celsius"
+    },
+    "diluted": {
+      "type": "boolean",
+      "default": false,
+      "description": "El semen se us\u00f3 diluido"
+    },
+    "semenWaste": {
+      "type": "number",
+      "description": "Semen perdido en la maniobra, en \u00b5l"
+    },
+    "cost": {
+      "type": "number",
+      "description": "Costo de insumos de la inseminaci\u00f3n"
+    },
     "labTime": {
       "type": "string",
       "description": "Hora del protocolo de laboratorio (HH:MM)"
@@ -76,6 +118,65 @@
         "red"
       ],
       "default": "pendiente"
+    },
+    "rejectionReason": {
+      "type": "string",
+      "enum": [
+        "reina_no_acepto",
+        "semen_insuficiente",
+        "dano_aparato",
+        "temperatura_fuera_rango",
+        "co2_excesivo",
+        "dosis_perdida",
+        "contaminacion",
+        "otro"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "red",
+        "yellow",
+        "yellow",
+        "red",
+        "purple",
+        "gray"
+      ],
+      "description": "Causa estandarizada del rechazo"
+    },
+    "controlDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha del control biol\u00f3gico a los 7 a 14 d\u00edas"
+    },
+    "spermathecaFill": {
+      "type": "number",
+      "description": "Llenado de la espermateca en porcentaje"
+    },
+    "spermCount": {
+      "type": "number",
+      "description": "Espermatozoides en la espermateca, en millones"
+    },
+    "droneBroodPercent": {
+      "type": "number",
+      "description": "Porcentaje de cr\u00eda de z\u00e1nganos en el primer cuadro"
+    },
+    "broodPattern": {
+      "type": "string",
+      "enum": [
+        "compacta",
+        "irregular",
+        "sin_cria"
+      ],
+      "enumColors": [
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "description": "Calidad del patr\u00f3n de postura observado"
+    },
+    "controlNotes": {
+      "type": "string",
+      "description": "Observaciones del control biol\u00f3gico"
     },
     "layingDate": {
       "type": "string",
