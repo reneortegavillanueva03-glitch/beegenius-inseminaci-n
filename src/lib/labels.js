@@ -306,3 +306,17 @@ export const VARROA_METHOD_OPTIONS = Object.entries(VARROA_METHOD).map(([value, 
   value,
   label: item.label,
 }));
+
+export const FEEDING_TYPE = {
+  jarabe: { label: "Jarabe de azúcar", className: "bg-[hsl(var(--honey-soft))] text-[hsl(32_65%_30%)]" },
+  torta_proteica: { label: "Torta proteica", className: "bg-[hsl(150_40%_93%)] text-[hsl(155_45%_26%)]" },
+  otro: { label: "Otro estímulo", className: "bg-secondary text-foreground/70" },
+};
+
+export const FEEDING_TYPE_OPTIONS = Object.entries(FEEDING_TYPE).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+// Unidad habitual de cada alimento.
+export const FEEDING_UNIT = { jarabe: "L", torta_proteica: "kg", otro: "u" };

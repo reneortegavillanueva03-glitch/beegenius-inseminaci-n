@@ -1,0 +1,64 @@
+{
+  "type": "object",
+  "name": "Feeding",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de la alimentaci\u00f3n"
+    },
+    "hiveCode": {
+      "type": "string",
+      "description": "Colmena o n\u00facleo alimentado"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "jarabe",
+        "torta_proteica",
+        "otro"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "gray"
+      ],
+      "default": "jarabe",
+      "description": "Tipo de alimento suministrado"
+    },
+    "quantity": {
+      "type": "number",
+      "description": "Cantidad suministrada en la unidad indicada"
+    },
+    "unit": {
+      "type": "string",
+      "description": "Unidad de la cantidad: L para jarabe, kg para torta proteica"
+    },
+    "concentration": {
+      "type": "number",
+      "description": "Concentraci\u00f3n: porcentaje de az\u00facar del jarabe o de prote\u00edna de la torta"
+    },
+    "cost": {
+      "type": "number",
+      "description": "Costo de los insumos usados en la alimentaci\u00f3n"
+    },
+    "technician": {
+      "type": "string",
+      "description": "Responsable de la alimentaci\u00f3n"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "date",
+    "hiveCode",
+    "type"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}
