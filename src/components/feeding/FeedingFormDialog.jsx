@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
 import { FEEDING_TYPE, FEEDING_TYPE_OPTIONS, FEEDING_UNIT } from "@/lib/labels";
@@ -32,6 +32,14 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
     queryKey: ["hives"],
     queryFn: async () => {
       const page = await base44.entities.Hive.list({ sort: "code", limit: 300 });
+      return page.items;
+    },
+  });
+
+  const { data: nucs = [] } = useQuery({
+    queryKey: ["nucs"],
+    queryFn: async () => {
+      const page = await base44.entities.MatingNuc.list({ sort: "number", limit: 300 });
       return page.items;
     },
   });
@@ -89,7 +97,7 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
   const submit = (event) => {
     event.preventDefault();
     if (!form.hiveCode) {
-      toast.error("Selecciona la colmena alimentada");
+      toast.error("Selecciona la colmena o núcleo alimentado");
       return;
     }
     if (form.quantity === "") {
@@ -115,18 +123,34 @@ export default function FeedingFormDialog({ open, onOpenChange, feeding }) {
       submitting={mutation.isPending}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Colmena *">
+        <Field label="Colmena o núcleo *">
           <Select value={form.hiveCode || "none"} onValueChange={(v) => set("hiveCode", v === "none" ? "" : v)}>
             <SelectTrigger>
-              <SelectValue placeholder="Selecciona una colmena" />
+              <SelectValue placeholder="Selecciona una colmena o núcleo" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="none">Selecciona una colmena</SelectItem>
-              {hives.map((hive) => (
-                <SelectItem key={hive.id} value={hive.code}>
-                  {hive.location ? `${hive.code} · ${hive.location}` : hive.code}
-                </SelectItem>
-              ))}
+              <SelectItem value="none">Selecciona una colmena o núcleo</SelectItem>
+              {hives.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>Colmenas</SelectLabel>
+                  {hives.map((hive) => (
+                    <SelectItem key={hive.id} value={hive.code}>
+                      {hive.location ? `${hive.code} · ${hive.location}` : hive.code}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
+              {nucs.length > 0 && (
+                <SelectGroup>
+                  <SelectLabel>Núcleos</SelectLabel>
+                  {nucs.map((nuc) => (
+                    <SelectItem key={nuc.id} value={nuc.number}>
+                      Núcleo {nuc.number}
+                      {nuc.location ? ` · ${nuc.location}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )}
             </SelectContent>
           </Select>
         </Field>
