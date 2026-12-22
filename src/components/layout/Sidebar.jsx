@@ -1,69 +1,11 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database, History, Wallet, Package, FlaskConical, Microscope, Activity, Wheat, Tags } from "lucide-react";
+import { Hexagon, X, LogOut } from "lucide-react";
+import { NAV_SECTIONS } from "@/lib/navigation";
 import { canAccessPath } from "@/lib/permissions";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
 import { Image } from "@/components/ui/image";
 import { cn } from "@/lib/utils";
-
-const SECTIONS = [
-  {
-    title: "Operación",
-    items: [
-      { href: "/", label: "Panel", icon: LayoutDashboard },
-      { href: "/reinas", label: "Reinas", icon: Crown },
-      { href: "/zanganos", label: "Zánganos", icon: Bug },
-      { href: "/inseminaciones", label: "Inseminaciones", icon: Syringe },
-      { href: "/laboratorio", label: "Laboratorio", icon: Microscope },
-      { href: "/nucleos", label: "Núcleos", icon: Boxes },
-      { href: "/colmenas", label: "Colmenas", icon: Container },
-      { href: "/revisiones", label: "Revisiones", icon: ClipboardList },
-      { href: "/produccion", label: "Cosechas", icon: Droplets },
-      { href: "/apiarios", label: "Apiarios", icon: MapPin },
-      { href: "/lugares", label: "Lugares", icon: Map },
-      { href: "/tratamientos", label: "Tratamientos", icon: Pill },
-      { href: "/varroa", label: "Varroa", icon: Activity },
-      { href: "/alimentacion", label: "Alimentación", icon: Wheat },
-    ],
-  },
-  {
-    title: "Programa de cría",
-    items: [
-      { href: "/lineas", label: "Líneas", icon: Hexagon },
-      { href: "/reinas-madres", label: "Reinas madres", icon: Award },
-      { href: "/seleccion", label: "Selección", icon: Trophy },
-      { href: "/simulador", label: "Simulador de cruces", icon: FlaskConical },
-      { href: "/cria", label: "Lotes de cría", icon: Layers },
-      { href: "/semen", label: "Banco de semen", icon: Droplet },
-      { href: "/tareas", label: "Tareas", icon: ListChecks },
-      { href: "/calendario", label: "Agenda", icon: CalendarClock },
-      { href: "/informes", label: "Informes", icon: BarChart3 },
-    ],
-  },
-  {
-    title: "Comercial",
-    items: [
-      { href: "/pedidos", label: "Pedidos", icon: ShoppingCart },
-      { href: "/finanzas", label: "Finanzas", icon: Wallet },
-    ],
-  },
-  {
-    title: "Gestión",
-    items: [
-      { href: "/inventario", label: "Inventario", icon: Package },
-      { href: "/etiquetas", label: "Etiquetas", icon: Tags },
-    ],
-  },
-  {
-    title: "Administración",
-    items: [
-      { href: "/usuarios", label: "Usuarios", icon: Users },
-      { href: "/actividad", label: "Actividad", icon: History },
-      { href: "/respaldo", label: "Respaldo", icon: Database },
-      { href: "/ajustes", label: "Ajustes", icon: SettingsIcon },
-    ],
-  },
-];
 
 export default function Sidebar({ open, onClose, collapsed = false }) {
   const { pathname } = useLocation();
@@ -112,7 +54,7 @@ export default function Sidebar({ open, onClose, collapsed = false }) {
         </div>
 
         <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 pb-4">
-          {SECTIONS.map((section) => {
+          {NAV_SECTIONS.map((section) => {
             const items = section.items.filter((item) => canAccessPath(item.href, user));
             if (items.length === 0) return null;
             return (

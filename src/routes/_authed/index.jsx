@@ -114,7 +114,6 @@ function DashboardPage() {
   return (
     <>
       <PageHeader
-        eyebrow={`Programa de cría · Temporada ${new Date().getFullYear()}`}
         title="Panel"
         description="Seguimiento del programa de inseminación instrumental: reinas, líneas de cría y resultados de postura."
         actions={
