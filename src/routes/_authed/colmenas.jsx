@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Container, Droplets, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { Container, Droplets, MapPin, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { deleteWithAudit } from "@/lib/audit";
@@ -10,6 +10,8 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import HiveFormDialog from "@/components/colmenas/HiveFormDialog";
+import QueenChangeDialog from "@/components/queens/QueenChangeDialog";
+import QueenChangeLine from "@/components/queens/QueenChangeLine";
 import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { HIVE_STATUS, fmtDate } from "@/lib/labels";
@@ -24,6 +26,7 @@ function HivesPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [changing, setChanging] = useState(null);
   const queryClient = useQueryClient();
   const apiaryFilter = useApiaryFilter();
 
@@ -44,6 +47,19 @@ function HivesPage() {
   });
 
   const queenByCode = new Map(queens.map((queen) => [queen.code, queen]));
+
+  const { data: queenChanges = [] } = useQuery({
+    queryKey: ["queen-changes"],
+    queryFn: async () => {
+      const page = await base44.entities.QueenChange.list({ sort: "-date", limit: 200 });
+      return page.items;
+    },
+  });
+
+  const lastChangeByCode = new Map();
+  queenChanges.forEach((change) => {
+    if (change.hiveCode && !lastChangeByCode.has(change.hiveCode)) lastChangeByCode.set(change.hiveCode, change);
+  });
 
   const { data: lines = [] } = useQuery({
     queryKey: ["lines"],
@@ -141,6 +157,15 @@ function HivesPage() {
                       { label: "Notas", value: hive.notes },
                     ]}
                   />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    title="Cambiar reina"
+                    onClick={() => setChanging(hive)}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  </Button>
                   <Button asChild variant="ghost" size="sm" className="h-8 px-2 text-[11.5px]">
                     <Link to="/colmenas/$hiveId" params={{ hiveId: hive.id }}>
                       Ficha
@@ -189,6 +214,7 @@ function HivesPage() {
                 <span className="text-muted-foreground">Reina anterior</span>
                 <span className="num text-foreground/80">{hive.previousQueenCode || "—"}</span>
               </div>
+              <QueenChangeLine change={lastChangeByCode.get(hive.code)} />
               <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
                 <span className="flex items-center gap-1 text-muted-foreground">
                   <Droplets className="h-3 w-3" />
@@ -222,6 +248,13 @@ function HivesPage() {
         hive={editing}
         queens={queens}
         lines={lines}
+      />
+
+      <QueenChangeDialog
+        open={!!changing}
+        onOpenChange={(value) => !value && setChanging(null)}
+        target={changing}
+        targetType="hive"
       />
     </>
   );

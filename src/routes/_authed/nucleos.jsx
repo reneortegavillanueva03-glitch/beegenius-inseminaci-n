@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Boxes, MapPin, Pencil, Plus, Trash2 } from "lucide-react";
+import { Boxes, MapPin, Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { deleteWithAudit } from "@/lib/audit";
@@ -10,6 +10,8 @@ import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import DeleteConfirmDialog from "@/components/common/DeleteConfirmDialog";
 import NucFormDialog from "@/components/nucleos/NucFormDialog";
+import QueenChangeDialog from "@/components/queens/QueenChangeDialog";
+import QueenChangeLine from "@/components/queens/QueenChangeLine";
 import ViewRecordButton from "@/components/common/ViewRecordButton";
 import { Button } from "@/components/ui/button";
 import { NUC_STATUS, NUC_TYPE, fmtDate } from "@/lib/labels";
@@ -23,6 +25,7 @@ function NucsPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
+  const [changing, setChanging] = useState(null);
   const queryClient = useQueryClient();
 
   const { data: nucs = [], isLoading } = useQuery({
@@ -42,6 +45,19 @@ function NucsPage() {
   });
 
   const queenByCode = new Map(queens.map((queen) => [queen.code, queen]));
+
+  const { data: queenChanges = [] } = useQuery({
+    queryKey: ["queen-changes"],
+    queryFn: async () => {
+      const page = await base44.entities.QueenChange.list({ sort: "-date", limit: 200 });
+      return page.items;
+    },
+  });
+
+  const lastChangeByCode = new Map();
+  queenChanges.forEach((change) => {
+    if (change.nucCode && !lastChangeByCode.has(change.nucCode)) lastChangeByCode.set(change.nucCode, change);
+  });
 
   const { data: lines = [] } = useQuery({
     queryKey: ["lines"],
@@ -136,6 +152,15 @@ function NucsPage() {
                       { label: "Notas", value: nuc.notes },
                     ]}
                   />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8"
+                    title="Cambiar reina"
+                    onClick={() => setChanging(nuc)}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" />
+                  </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(nuc)}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
@@ -180,6 +205,7 @@ function NucsPage() {
                 <span className="text-muted-foreground">Reina anterior</span>
                 <span className="num text-foreground/80">{nuc.previousQueenCode || "—"}</span>
               </div>
+              <QueenChangeLine change={lastChangeByCode.get(nuc.number)} />
               <div className="mt-1.5 flex items-center justify-between text-[11.5px]">
                 <span className="text-muted-foreground">Instalación</span>
                 <span className="text-foreground/80">{fmtDate(nuc.installedDate)}</span>
@@ -214,6 +240,13 @@ function NucsPage() {
         nuc={editing}
         queens={queens}
         lines={lines}
+      />
+
+      <QueenChangeDialog
+        open={!!changing}
+        onOpenChange={(value) => !value && setChanging(null)}
+        target={changing}
+        targetType="nuc"
       />
     </>
   );

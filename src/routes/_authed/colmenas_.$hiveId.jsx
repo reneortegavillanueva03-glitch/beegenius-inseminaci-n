@@ -6,7 +6,7 @@ import PageHeader from "@/components/layout/PageHeader";
 import StatusBadge from "@/components/common/StatusBadge";
 import EmptyState from "@/components/common/EmptyState";
 import { Button } from "@/components/ui/button";
-import { HIVE_STATUS, INSPECTION_TYPE, fmtDate } from "@/lib/labels";
+import { HIVE_STATUS, INSPECTION_TYPE, QUEEN_CHANGE_REASON, fmtDate } from "@/lib/labels";
 
 export const Route = createFileRoute("/_authed/colmenas_/$hiveId")({
   head: () => ({ meta: [{ title: "Ficha de colmena · Apiario" }] }),
@@ -20,11 +20,12 @@ function HiveDetailPage() {
     queryKey: ["hive-detail", hiveId],
     queryFn: async () => {
       const hive = await base44.entities.Hive.get(hiveId);
-      const [inspections, treatments, harvests, queens] = await Promise.all([
+      const [inspections, treatments, harvests, queens, queenChanges] = await Promise.all([
         base44.entities.HiveInspection.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
         base44.entities.Treatment.filter({ target: hive.code }, { sort: "-date", limit: 50 }),
         base44.entities.Harvest.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
         base44.entities.Queen.list({ sort: "-created_date", limit: 300 }),
+        base44.entities.QueenChange.filter({ hiveCode: hive.code }, { sort: "-date", limit: 50 }),
       ]);
       return {
         hive,
@@ -32,6 +33,7 @@ function HiveDetailPage() {
         treatments: treatments.items,
         harvests: harvests.items,
         queens: queens.items,
+        queenChanges: queenChanges.items,
       };
     },
   });
@@ -85,6 +87,19 @@ function HiveDetailPage() {
       icon: Droplets,
       title: `Cosecha · ${item.kg} kg`,
       detail: item.notes || "",
+    })),
+    ...(data?.queenChanges ?? []).map((item) => ({
+      id: `q-${item.id}`,
+      date: item.date,
+      icon: Crown,
+      title: `Cambio de reina · ${item.newQueenCode}`,
+      detail: [
+        QUEEN_CHANGE_REASON[item.reason]?.label ?? item.reason,
+        item.previousQueenCode ? `salió ${item.previousQueenCode}` : null,
+        item.notes,
+      ]
+        .filter(Boolean)
+        .join(" · "),
     })),
   ]
     .filter((item) => item.date)
@@ -156,7 +171,7 @@ function HiveDetailPage() {
       <div className="panel mt-4 overflow-hidden">
         <div className="border-b px-5 py-4">
           <h2 className="font-heading text-[15px] font-bold tracking-tight">Historial de la colmena</h2>
-          <p className="mt-0.5 text-[11.5px] text-muted-foreground">Revisiones, tratamientos y cosechas en orden cronológico</p>
+          <p className="mt-0.5 text-[11.5px] text-muted-foreground">Revisiones, tratamientos, cosechas y cambios de reina en orden cronológico</p>
         </div>
         {events.length === 0 ? (
           <EmptyState

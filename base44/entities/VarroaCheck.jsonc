@@ -1,0 +1,63 @@
+{
+  "type": "object",
+  "name": "VarroaCheck",
+  "properties": {
+    "hiveCode": {
+      "type": "string",
+      "description": "Colmena monitoreada"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha del monitoreo"
+    },
+    "method": {
+      "type": "string",
+      "enum": [
+        "alcohol",
+        "azucar_glas",
+        "otro"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "gray"
+      ],
+      "default": "alcohol",
+      "description": "M\u00e9todo de lavado usado para contar los \u00e1caros"
+    },
+    "beesCount": {
+      "type": "number",
+      "description": "Abejas muestreadas, por ejemplo 300"
+    },
+    "mitesCount": {
+      "type": "number",
+      "description": "\u00c1caros de varroa contados en la muestra"
+    },
+    "percent": {
+      "type": "number",
+      "description": "Infestaci\u00f3n calculada: \u00e1caros por cada 100 abejas"
+    },
+    "threshold": {
+      "type": "number",
+      "description": "Umbral de da\u00f1o econ\u00f3mico usado en el monitoreo, en porcentaje"
+    },
+    "technician": {
+      "type": "string",
+      "description": "Responsable del monitoreo"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "hiveCode",
+    "date"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

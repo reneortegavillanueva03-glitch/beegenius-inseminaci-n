@@ -10,6 +10,7 @@ import LineRanking from "@/components/informes/LineRanking";
 import SeasonComparison from "@/components/informes/SeasonComparison";
 import AcceptanceByGroup from "@/components/informes/AcceptanceByGroup";
 import InseminationEfficiency from "@/components/informes/InseminationEfficiency";
+import CostPerQueen from "@/components/informes/CostPerQueen";
 import { Activity, CheckCircle2, Crown, Syringe } from "lucide-react";
 
 export const Route = createFileRoute("/_authed/informes")({
@@ -119,6 +120,8 @@ function ReportsPage() {
       </div>
 
       <InseminationEfficiency />
+
+      <CostPerQueen />
 
       <AcceptanceByGroup />
 

@@ -280,3 +280,29 @@ export const LAB_SESSION_STATUS_OPTIONS = Object.entries(LAB_SESSION_STATUS).map
   value,
   label: item.label,
 }));
+
+export const QUEEN_CHANGE_REASON = {
+  fallo_postura: { label: "Fallo de postura" },
+  supersedura: { label: "Supersedura natural" },
+  muerte: { label: "Muerte o pérdida" },
+  enjambre: { label: "Enjambrazón" },
+  agresividad: { label: "Agresividad" },
+  reemplazo_programado: { label: "Reemplazo programado" },
+  otro: { label: "Otro motivo" },
+};
+
+export const QUEEN_CHANGE_REASON_OPTIONS = Object.entries(QUEEN_CHANGE_REASON).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));
+
+export const VARROA_METHOD = {
+  alcohol: { label: "Lavado con alcohol" },
+  azucar_glas: { label: "Azúcar glas" },
+  otro: { label: "Otro método" },
+};
+
+export const VARROA_METHOD_OPTIONS = Object.entries(VARROA_METHOD).map(([value, item]) => ({
+  value,
+  label: item.label,
+}));

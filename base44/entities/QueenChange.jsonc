@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "name": "QueenChange",
+  "properties": {
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha del cambio de reina"
+    },
+    "hiveCode": {
+      "type": "string",
+      "description": "Colmena donde se hizo el cambio"
+    },
+    "nucCode": {
+      "type": "string",
+      "description": "N\u00facleo donde se hizo el cambio"
+    },
+    "previousQueenCode": {
+      "type": "string",
+      "description": "Reina que sali\u00f3"
+    },
+    "newQueenCode": {
+      "type": "string",
+      "description": "Reina que entr\u00f3"
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "fallo_postura",
+        "supersedura",
+        "muerte",
+        "enjambre",
+        "agresividad",
+        "reemplazo_programado",
+        "otro"
+      ],
+      "enumColors": [
+        "red",
+        "yellow",
+        "gray",
+        "purple",
+        "pink",
+        "blue",
+        "gray"
+      ],
+      "default": "reemplazo_programado",
+      "description": "Motivo del reemplazo de la reina"
+    },
+    "technician": {
+      "type": "string",
+      "description": "Responsable del cambio"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "date",
+    "newQueenCode"
+  ],
+  "rls": {
+    "read": {},
+    "create": {},
+    "update": {},
+    "delete": {}
+  }
+}

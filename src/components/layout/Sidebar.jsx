@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database, History, Wallet, Package, FlaskConical, Microscope, Tags } from "lucide-react";
+import { LayoutDashboard, Crown, Bug, Syringe, Boxes, Container, Hexagon, Award, ListChecks, BarChart3, Map, MapPin, Pill, Users, X, LogOut, Settings as SettingsIcon, ClipboardList, Droplets, Trophy, CalendarClock, Layers, Droplet, ShoppingCart, Database, History, Wallet, Package, FlaskConical, Microscope, Activity, Tags } from "lucide-react";
 import { canAccessPath } from "@/lib/permissions";
 import { useAuth } from "@/lib/AuthContext";
 import { useAppSettings } from "@/lib/appSettings";
@@ -22,6 +22,7 @@ const SECTIONS = [
       { href: "/apiarios", label: "Apiarios", icon: MapPin },
       { href: "/lugares", label: "Lugares", icon: Map },
       { href: "/tratamientos", label: "Tratamientos", icon: Pill },
+      { href: "/varroa", label: "Varroa", icon: Activity },
     ],
   },
   {
