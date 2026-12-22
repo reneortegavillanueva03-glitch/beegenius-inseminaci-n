@@ -11,6 +11,16 @@
       "format": "date",
       "description": "Fecha de traslarve del lote"
     },
+    "cageDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de enjaulado; se calcula autom\u00e1ticamente como 10 d\u00edas despu\u00e9s del traslarve"
+    },
+    "emergenceDate": {
+      "type": "string",
+      "format": "date",
+      "description": "Fecha de nacimiento de las reinas; se calcula autom\u00e1ticamente como 12 d\u00edas despu\u00e9s del traslarve"
+    },
     "motherCode": {
       "type": "string",
       "description": "Reina madre de la que se tomaron las larvas"

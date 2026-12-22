@@ -22,6 +22,8 @@ const addDays = (value, days) => {
 const EMPTY = {
   code: "",
   graftDate: today(),
+  cageDate: addDays(today(), 10),
+  emergenceDate: addDays(today(), 12),
   motherCode: "",
   line: "",
   cells: "",
@@ -58,6 +60,8 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
         ? {
             code: batch.code ?? "",
             graftDate: batch.graftDate ?? "",
+            cageDate: batch.cageDate || addDays(batch.graftDate, 10),
+            emergenceDate: batch.emergenceDate || addDays(batch.graftDate, 12),
             motherCode: batch.motherCode ?? "",
             line: batch.line ?? "",
             cells: batch.cells ?? "",
@@ -77,8 +81,15 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
     setForm((prev) => ({ ...prev, motherCode: code, line: mother?.line || prev.line }));
   };
 
-  const cageDate = addDays(form.graftDate, 10);
-  const emergenceDate = addDays(form.graftDate, 12);
+  // El enjaulado y el nacimiento se recalculan al cambiar el traslarve
+  const setGraftDate = (value) =>
+    setForm((prev) => ({
+      ...prev,
+      graftDate: value,
+      cageDate: addDays(value, 10),
+      emergenceDate: addDays(value, 12),
+    }));
+
   const acceptance =
     Number(form.cells) > 0 && form.acceptedCells !== ""
       ? Math.round((Number(form.acceptedCells) / Number(form.cells)) * 100)
@@ -123,6 +134,8 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
     mutation.mutate({
       code: form.code.trim(),
       graftDate: form.graftDate,
+      cageDate: form.cageDate,
+      emergenceDate: form.emergenceDate,
       motherCode: form.motherCode,
       line: form.line,
       cells: form.cells === "" ? undefined : Number(form.cells),
@@ -147,7 +160,13 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
           <Input value={form.code} onChange={(e) => set("code", e.target.value)} placeholder="APN-LC-01" />
         </Field>
         <Field label="Fecha de traslarve *">
-          <Input type="date" value={form.graftDate} onChange={(e) => set("graftDate", e.target.value)} />
+          <Input type="date" value={form.graftDate} onChange={(e) => setGraftDate(e.target.value)} />
+        </Field>
+        <Field label="Fecha de enjaulado" hint="Calculada desde el traslarve (10 días)">
+          <Input type="date" value={form.cageDate} onChange={(e) => set("cageDate", e.target.value)} />
+        </Field>
+        <Field label="Fecha de nacimiento" hint="Calculada desde el traslarve (12 días)">
+          <Input type="date" value={form.emergenceDate} onChange={(e) => set("emergenceDate", e.target.value)} />
         </Field>
         <Field label="Reina madre">
           <Select value={form.motherCode || "none"} onValueChange={(v) => pickMother(v === "none" ? "" : v)}>
@@ -221,19 +240,9 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
           </Select>
         </Field>
       </div>
-      <div className="grid gap-x-4 gap-y-1 rounded-lg border bg-secondary/40 px-3 py-2 sm:grid-cols-3">
-        <div className="flex items-center justify-between gap-2 text-[11.5px]">
-          <span className="text-muted-foreground">Enjaulado</span>
-          <span className="num font-semibold text-foreground/80">{cageDate ? fmtDate(cageDate) : "—"}</span>
-        </div>
-        <div className="flex items-center justify-between gap-2 text-[11.5px]">
-          <span className="text-muted-foreground">Nacimiento</span>
-          <span className="num font-semibold text-foreground/80">{emergenceDate ? fmtDate(emergenceDate) : "—"}</span>
-        </div>
-        <div className="flex items-center justify-between gap-2 text-[11.5px]">
-          <span className="text-muted-foreground">Aceptación</span>
-          <span className="num font-semibold text-foreground/80">{acceptance == null ? "—" : `${acceptance}%`}</span>
-        </div>
+      <div className="flex items-center justify-between gap-2 rounded-lg border bg-secondary/40 px-3 py-2 text-[11.5px]">
+        <span className="text-muted-foreground">Aceptación del lote</span>
+        <span className="num font-semibold text-foreground/80">{acceptance == null ? "—" : `${acceptance}%`}</span>
       </div>
       <Field label="Notas">
         <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={2} />

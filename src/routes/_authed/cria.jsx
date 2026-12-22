@@ -27,6 +27,10 @@ const addDays = (value, days) => {
   return date.toISOString().slice(0, 10);
 };
 
+// Fechas guardadas en el lote; si falta alguna se calcula desde el traslarve
+const cageDateOf = (batch) => batch.cageDate || addDays(batch.graftDate, 10);
+const emergenceDateOf = (batch) => batch.emergenceDate || addDays(batch.graftDate, 12);
+
 const acceptanceOf = (batch) => {
   const cells = Number(batch.cells);
   const accepted = Number(batch.acceptedCells);
@@ -153,10 +157,10 @@ function BatchesPage() {
                     <td className="num px-5 py-3 text-[12.5px] font-semibold text-foreground">{batch.code}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">{fmtDate(batch.graftDate)}</td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">
-                      {fmtDate(addDays(batch.graftDate, 10))}
+                      {fmtDate(cageDateOf(batch))}
                     </td>
                     <td className="px-5 py-3 text-[12.5px] text-muted-foreground">
-                      {fmtDate(addDays(batch.graftDate, 12))}
+                      {fmtDate(emergenceDateOf(batch))}
                     </td>
                     <td className="num px-5 py-3 text-[12.5px] text-foreground/80">{batch.motherCode || "—"}</td>
                     <td className="px-5 py-3 text-[12.5px] text-foreground/80">{batch.line || "—"}</td>
@@ -176,8 +180,8 @@ function BatchesPage() {
                           rows={[
                             { label: "Código", value: batch.code },
                             { label: "Traslarve", value: fmtDate(batch.graftDate) },
-                            { label: "Enjaulado", value: fmtDate(addDays(batch.graftDate, 10)) },
-                            { label: "Nacimiento", value: fmtDate(addDays(batch.graftDate, 12)) },
+                            { label: "Enjaulado", value: fmtDate(cageDateOf(batch)) },
+                            { label: "Nacimiento", value: fmtDate(emergenceDateOf(batch)) },
                             { label: "Reina madre", value: batch.motherCode },
                             { label: "Línea", value: batch.line },
                             { label: "Celdas traslarvadas", value: batch.cells },
