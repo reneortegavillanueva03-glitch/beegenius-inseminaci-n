@@ -5,9 +5,12 @@ import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import Field from "@/components/common/Field";
 import FormDialog from "@/components/common/FormDialog";
-import { BREEDING_BATCH_STATUS_OPTIONS, fmtDate } from "@/lib/labels";
+import StatusBadge from "@/components/common/StatusBadge";
+import { BREEDING_BATCH_STATUS } from "@/lib/labels";
+import { batchStatusOf } from "@/lib/batchStatus";
 import { logAudit } from "@/lib/audit";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -141,7 +144,7 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
       cells: form.cells === "" ? undefined : Number(form.cells),
       acceptedCells: form.acceptedCells === "" ? undefined : Number(form.acceptedCells),
       destination: form.destination,
-      status: form.status,
+      status: batchStatusOf(form),
       notes: form.notes,
     });
   };
@@ -225,19 +228,18 @@ export default function BatchFormDialog({ open, onOpenChange, batch, suggestedCo
             placeholder="Núcleos de fecundación"
           />
         </Field>
-        <Field label="Estado">
-          <Select value={form.status} onValueChange={(v) => set("status", v)}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {BREEDING_BATCH_STATUS_OPTIONS.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <Field label="Estado" hint="Se actualiza solo según las fechas del lote">
+          <div className="flex h-9 items-center">
+            <StatusBadge value={batchStatusOf(form)} map={BREEDING_BATCH_STATUS} />
+          </div>
+        </Field>
+        <Field label="Cerrar lote" hint="El lote deja de contar como activo">
+          <div className="flex h-9 items-center">
+            <Switch
+              checked={form.status === "cerrado"}
+              onCheckedChange={(value) => set("status", value ? "cerrado" : "en_cria")}
+            />
+          </div>
         </Field>
       </div>
       <div className="flex items-center justify-between gap-2 rounded-lg border bg-secondary/40 px-3 py-2 text-[11.5px]">

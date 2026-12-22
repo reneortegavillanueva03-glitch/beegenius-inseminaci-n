@@ -13,23 +13,12 @@ import ViewRecordButton from "@/components/common/ViewRecordButton";
 import BatchFormDialog from "@/components/cria/BatchFormDialog";
 import { Button } from "@/components/ui/button";
 import { BREEDING_BATCH_STATUS, fmtDate } from "@/lib/labels";
+import { batchStatusOf, cageDateOf, emergenceDateOf } from "@/lib/batchStatus";
 
 export const Route = createFileRoute("/_authed/cria")({
   head: () => ({ meta: [{ title: "Lotes de cría · Apiario" }] }),
   component: BatchesPage,
 });
-
-const addDays = (value, days) => {
-  if (!value) return "";
-  const date = new Date(`${value}T00:00:00`);
-  if (Number.isNaN(date.getTime())) return "";
-  date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
-};
-
-// Fechas guardadas en el lote; si falta alguna se calcula desde el traslarve
-const cageDateOf = (batch) => batch.cageDate || addDays(batch.graftDate, 10);
-const emergenceDateOf = (batch) => batch.emergenceDate || addDays(batch.graftDate, 12);
 
 const acceptanceOf = (batch) => {
   const cells = Number(batch.cells);
@@ -72,7 +61,7 @@ function BatchesPage() {
     setDialogOpen(true);
   };
 
-  const active = batches.filter((batch) => ["en_cria", "enjaulado"].includes(batch.status));
+  const active = batches.filter((batch) => ["en_cria", "enjaulado"].includes(batchStatusOf(batch)));
   const totalCells = batches.reduce((sum, batch) => sum + (Number(batch.cells) || 0), 0);
   const totalAccepted = batches.reduce((sum, batch) => sum + (Number(batch.acceptedCells) || 0), 0);
   const averageAcceptance = totalCells ? Math.round((totalAccepted / totalCells) * 100) : null;
@@ -170,7 +159,7 @@ function BatchesPage() {
                       {acceptanceOf(batch) == null ? "—" : `${acceptanceOf(batch)}%`}
                     </td>
                     <td className="px-5 py-3">
-                      <StatusBadge value={batch.status} map={BREEDING_BATCH_STATUS} />
+                      <StatusBadge value={batchStatusOf(batch)} map={BREEDING_BATCH_STATUS} />
                     </td>
                     <td className="px-5 py-3">
                       <div className="flex items-center justify-end gap-1">
@@ -191,7 +180,11 @@ function BatchesPage() {
                               value: acceptanceOf(batch) == null ? "" : `${acceptanceOf(batch)}%`,
                             },
                             { label: "Destino", value: batch.destination },
-                            { label: "Estado", value: BREEDING_BATCH_STATUS[batch.status]?.label ?? batch.status },
+                            {
+                              label: "Estado",
+                              value:
+                                BREEDING_BATCH_STATUS[batchStatusOf(batch)]?.label ?? batchStatusOf(batch),
+                            },
                             { label: "Notas", value: batch.notes },
                           ]}
                         />
